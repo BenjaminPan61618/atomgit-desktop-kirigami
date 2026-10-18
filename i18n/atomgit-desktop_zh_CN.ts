@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>关于</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>版本 %1</translation>
+    </message>
+    <message>
+        <source>A simple desktop frontend for the ag-cli command line tool.</source>
+        <translation>一个基于 ag-cli 命令行工具的简易桌面前端。</translation>
+    </message>
+    <message>
+        <source>AtomGit Website</source>
+        <translation>AtomGit 官网</translation>
+    </message>
+    <message>
+        <source>System information</source>
+        <translation>系统信息</translation>
+    </message>
+    <message>
+        <source>CLI version:</source>
+        <translation>CLI 版本：</translation>
+    </message>
+    <message>
+        <source>git version:</source>
+        <translation>git 版本：</translation>
+    </message>
+    <message>
+        <source>Qt version:</source>
+        <translation>Qt 版本：</translation>
+    </message>
+    <message>
+        <source>CLI path:</source>
+        <translation>CLI 路径：</translation>
+    </message>
+    <message>
+        <source>Operating system:</source>
+        <translation>操作系统：</translation>
+    </message>
+</context>
+<context>
+    <name>AccountPage</name>
+    <message>
+        <source>Account</source>
+        <translation>账户</translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation>未知账户</translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation>重新检查</translation>
+    </message>
+    <message>
+        <source>Sign Out</source>
+        <translation>退出登录</translation>
+    </message>
+    <message>
+        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
+        <translation>移除 %1 本地保存的凭据？之后可以随时重新登录。</translation>
+    </message>
+</context>
+<context>
+    <name>AgCliBridge</name>
+    <message>
+        <source>ag-cli was not found. Install it and make sure it is on your PATH.</source>
+        <translation>未找到 ag-cli，请安装并确保它在 PATH 中。</translation>
+    </message>
+    <message>
+        <source>ag-cli failed with exit code %1.</source>
+        <translation>ag-cli 执行失败，退出码 %1。</translation>
+    </message>
+    <message>
+        <source>Unexpected response from ag-cli.</source>
+        <translation>ag-cli 返回了无法识别的响应。</translation>
+    </message>
+    <message>
+        <source>The selected file is not an executable ag-cli.</source>
+        <translation>所选文件不是可执行的 ag-cli。</translation>
+    </message>
+    <message>
+        <source>Select ag-cli executable</source>
+        <translation>选择 ag-cli 可执行文件</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Select local repository folder</source>
+        <translation>选择本地仓库文件夹</translation>
+    </message>
+    <message>
+        <source>The selected folder is not a clone of %1.</source>
+        <translation>所选文件夹不是 %1 的克隆。</translation>
+    </message>
+    <message>
+        <source>No token provided.</source>
+        <translation>未提供令牌。</translation>
+    </message>
+</context>
+<context>
+    <name>ChangesPage</name>
+    <message>
+        <source>Changes — %1</source>
+        <translation>更改 — %1</translation>
+    </message>
+    <message>
+        <source>(no changes to display)</source>
+        <translation>（没有可显示的改动）</translation>
+    </message>
+    <message>
+        <source>%1 finished.</source>
+        <translation>%1 完成。</translation>
+    </message>
+    <message>
+        <source>%1 failed.</source>
+        <translation>%1 失败。</translation>
+    </message>
+    <message>
+        <source>↑ %1 ahead</source>
+        <translation>↑ 领先 %1 个提交</translation>
+    </message>
+    <message>
+        <source>↓ %1 behind</source>
+        <translation>↓ 落后 %1 个提交</translation>
+    </message>
+    <message>
+        <source>Not published yet</source>
+        <translation>尚未发布</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation>拉取</translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation>推送</translation>
+    </message>
+    <message>
+        <source>%1 changed file(s)</source>
+        <translation>%1 个改动文件</translation>
+    </message>
+    <message>
+        <source>Summary (required)</source>
+        <translation>摘要（必填）</translation>
+    </message>
+    <message>
+        <source>Commit to %1</source>
+        <translation>提交到 %1</translation>
+    </message>
+    <message>
+        <source>Show file list</source>
+        <translation>显示文件列表</translation>
+    </message>
+    <message>
+        <source>Hide file list</source>
+        <translation>隐藏文件列表</translation>
+    </message>
+</context>
+<context>
+    <name>CloneDialog</name>
+    <message>
+        <source>Clone Repository</source>
+        <translation>克隆仓库</translation>
+    </message>
+    <message>
+        <source>Clone %1</source>
+        <translation>克隆 %1</translation>
+    </message>
+    <message>
+        <source>Target directory</source>
+        <translation>目标目录</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Clone finished.</source>
+        <translation>克隆完成。</translation>
+    </message>
+    <message>
+        <source>Clone failed: %1</source>
+        <translation>克隆失败：%1</translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation>克隆</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Choose directory</source>
+        <translation>选择目录</translation>
+    </message>
+</context>
+<context>
+    <name>GitBridge</name>
+    <message>
+        <source>git status failed</source>
+        <translation>git status 失败</translation>
+    </message>
+    <message>
+        <source>
+... (diff truncated, too large)</source>
+        <translation>
+……（diff 内容过大，已截断）</translation>
+    </message>
+    <message>
+        <source>git add failed</source>
+        <translation>git add 失败</translation>
+    </message>
+</context>
+<context>
+    <name>ListTab</name>
+    <message>
+        <source>Nothing here yet.</source>
+        <translation>暂无内容。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationsPage</name>
+    <message>
+        <source>Notifications</source>
+        <translation>通知</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>No notifications.</source>
+        <translation>没有通知。</translation>
+    </message>
+</context>
+<context>
+    <name>RepoDetailPage</name>
+    <message>
+        <source>Repository</source>
+        <translation>仓库</translation>
+    </message>
+    <message>
+        <source>Open in Browser</source>
+        <translation>在浏览器中打开</translation>
+    </message>
+    <message>
+        <source>Forks: %1</source>
+        <translation>Fork：%1</translation>
+    </message>
+    <message>
+        <source>Open issues: %1</source>
+        <translation>待办 Issue：%1</translation>
+    </message>
+    <message>
+        <source>Default branch: %1</source>
+        <translation>默认分支：%1</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>更新于 %1</translation>
+    </message>
+    <message>
+        <source>Pull Requests</source>
+        <translation>Pull Request</translation>
+    </message>
+    <message>
+        <source>Issues</source>
+        <translation>Issue</translation>
+    </message>
+    <message>
+        <source>Commits</source>
+        <translation>提交</translation>
+    </message>
+    <message>
+        <source>Branches</source>
+        <translation>分支</translation>
+    </message>
+    <message>
+        <source>Releases</source>
+        <translation>Release</translation>
+    </message>
+    <message>
+        <source>No pull requests.</source>
+        <translation>暂无 Pull Request。</translation>
+    </message>
+    <message>
+        <source>No issues.</source>
+        <translation>暂无 Issue。</translation>
+    </message>
+    <message>
+        <source>No commits.</source>
+        <translation>暂无提交。</translation>
+    </message>
+    <message>
+        <source>No branches.</source>
+        <translation>暂无分支。</translation>
+    </message>
+    <message>
+        <source>No releases.</source>
+        <translation>暂无 Release。</translation>
+    </message>
+    <message>
+        <source>Local Changes</source>
+        <translation>本地更改</translation>
+    </message>
+    <message>
+        <source>The recorded local path no longer exists. Link the repository folder again.</source>
+        <translation>记录的本地路径已不存在，请重新关联仓库文件夹。</translation>
+    </message>
+</context>
+<context>
+    <name>ReposPage</name>
+    <message>
+        <source>Repositories</source>
+        <translation>仓库</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Search repositories…</source>
+        <translation>搜索仓库…</translation>
+    </message>
+    <message>
+        <source>No repositories found.</source>
+        <translation>没有找到仓库。</translation>
+    </message>
+    <message>
+        <source>You have no repositories yet.</source>
+        <translation>你还没有仓库。</translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation>克隆</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>更新于 %1</translation>
+    </message>
+    <message>
+        <source>My Repos</source>
+        <translation>我的仓库</translation>
+    </message>
+    <message>
+        <source>Starred</source>
+        <translation>已收藏</translation>
+    </message>
+    <message>
+        <source>Watching</source>
+        <translation>已关注</translation>
+    </message>
+    <message>
+        <source>No starred repositories.</source>
+        <translation>没有收藏的仓库。</translation>
+    </message>
+    <message>
+        <source>No watched repositories.</source>
+        <translation>没有关注的仓库。</translation>
+    </message>
+</context>
+<context>
+    <name>SetupPage</name>
+    <message>
+        <source>Setup</source>
+        <translation>初始化设置</translation>
+    </message>
+    <message>
+        <source>ag-cli not found</source>
+        <translation>未找到 ag-cli</translation>
+    </message>
+    <message>
+        <source>Not logged in</source>
+        <translation>尚未登录</translation>
+    </message>
+    <message>
+        <source>AtomGit Desktop needs the ag-cli command line tool. Install it, make sure it is on your PATH, then click Recheck.</source>
+        <translation>AtomGit Desktop 依赖 ag-cli 命令行工具。请先安装并确保它在 PATH 中，然后点击“重新检查”。</translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation>重新检查</translation>
+    </message>
+    <message>
+        <source>Or specify the ag-cli executable manually:</source>
+        <translation>或手动指定 ag-cli 可执行文件：</translation>
+    </message>
+    <message>
+        <source>Full path to ag-cli, e.g. /usr/local/bin/ag-cli</source>
+        <translation>ag-cli 完整路径，例如 /usr/local/bin/ag-cli</translation>
+    </message>
+    <message>
+        <source>Use This Path</source>
+        <translation>使用此路径</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>浏览...</translation>
+    </message>
+    <message>
+        <source>Log in to AtomGit to continue. The browser authorization flow opens atomgit.com; you can also paste a personal access token below.</source>
+        <translation>登录 AtomGit 以继续。浏览器授权流程会打开 atomgit.com，也可以在下方粘贴个人访问令牌。</translation>
+    </message>
+    <message>
+        <source>Waiting for authorization…</source>
+        <translation>等待授权…</translation>
+    </message>
+    <message>
+        <source>Log in via Browser</source>
+        <translation>通过浏览器登录</translation>
+    </message>
+    <message>
+        <source>Browser didn&apos;t open? Open the authorization page</source>
+        <translation>浏览器未打开？点击打开授权页面</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Or paste a personal access token:</source>
+        <translation>或粘贴个人访问令牌：</translation>
+    </message>
+    <message>
+        <source>Personal access token</source>
+        <translation>个人访问令牌</translation>
+    </message>
+    <message>
+        <source>Log in with Token</source>
+        <translation>使用令牌登录</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Repositories</source>
+        <translation>仓库</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>通知</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>关于</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>账户</translation>
+    </message>
+</context>
+</TS>

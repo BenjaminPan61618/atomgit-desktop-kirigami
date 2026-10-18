@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en">
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A simple desktop frontend for the ag-cli command line tool.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AtomGit Website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CLI version:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>git version:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qt version:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CLI path:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Operating system:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AccountPage</name>
+    <message>
+        <source>Account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgCliBridge</name>
+    <message>
+        <source>The selected file is not an executable ag-cli.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select ag-cli executable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ag-cli was not found. Install it and make sure it is on your PATH.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unexpected response from ag-cli.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ag-cli failed with exit code %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select local repository folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The selected folder is not a clone of %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No token provided.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChangesPage</name>
+    <message>
+        <source>Changes — %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(no changes to display)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show file list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide file list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↑ %1 ahead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↓ %1 behind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not published yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 changed file(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Summary (required)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commit to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CloneDialog</name>
+    <message>
+        <source>Clone Repository</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GitBridge</name>
+    <message>
+        <source>git status failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>
+... (diff truncated, too large)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>git add failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ListTab</name>
+    <message>
+        <source>Nothing here yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationsPage</name>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No notifications.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RepoDetailPage</name>
+    <message>
+        <source>Repository</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in Browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local Changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forks: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open issues: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default branch: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull Requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issues</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Branches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Releases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No pull requests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No issues.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No commits.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No branches.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No releases.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The recorded local path no longer exists. Link the repository folder again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReposPage</name>
+    <message>
+        <source>Repositories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search repositories…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No repositories found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You have no repositories yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My Repos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starred</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watching</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No starred repositories.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No watched repositories.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SetupPage</name>
+    <message>
+        <source>Setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ag-cli not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not logged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AtomGit Desktop needs the ag-cli command line tool. Install it, make sure it is on your PATH, then click Recheck.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or specify the ag-cli executable manually:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full path to ag-cli, e.g. /usr/local/bin/ag-cli</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use This Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in to AtomGit to continue. The browser authorization flow opens atomgit.com; you can also paste a personal access token below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for authorization…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in via Browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browser didn&apos;t open? Open the authorization page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or paste a personal access token:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Personal access token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in with Token</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Repositories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+</TS>

@@ -1,0 +1,505 @@
+#include "agclibridge.h"
+
+#include <QApplication>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QUrl>
+
+namespace {
+constexpr int kMaxConcurrent = 4;
+constexpr int kDefaultLimit = 100;
+}
+
+AgCliBridge::AgCliBridge(QObject *parent)
+    : QObject(parent)
+{
+    m_customPath = QSettings().value(QStringLiteral("cli/customPath")).toString().trimmed();
+    recheck();
+}
+
+bool AgCliBridge::available() const { return m_available; }
+QString AgCliBridge::version() const { return m_version; }
+QString AgCliBridge::cliPath() const { return m_cliPath; }
+bool AgCliBridge::authOk() const { return m_authOk; }
+QString AgCliBridge::authMessage() const { return m_authMessage; }
+QString AgCliBridge::account() const { return m_account; }
+bool AgCliBridge::busy() const { return m_active > 0; }
+
+void AgCliBridge::recheck()
+{
+    enqueue(Op::Detect, {QStringLiteral("version"), QStringLiteral("--json")});
+}
+
+void AgCliBridge::setCustomCliPath(const QString &path)
+{
+    const QString trimmed = path.trimmed();
+    if (trimmed.isEmpty()) {
+        if (m_customPath.isEmpty())
+            return;
+        m_customPath.clear();
+        QSettings().remove(QStringLiteral("cli/customPath"));
+        recheck();
+        return;
+    }
+    const QFileInfo info(trimmed);
+    if (!info.isFile() || !info.isExecutable()) {
+        emit errorOccurred(opName(Op::Detect), tr("The selected file is not an executable ag-cli."));
+        return;
+    }
+    m_customPath = info.absoluteFilePath();
+    QSettings().setValue(QStringLiteral("cli/customPath"), m_customPath);
+    recheck();
+}
+
+QString AgCliBridge::pickCliExecutable()
+{
+    // Modal native file dialog; runs its own event loop so the UI stays live.
+    const QString path = QFileDialog::getOpenFileName(QApplication::activeWindow(),
+                                                      tr("Select ag-cli executable"),
+                                                      QString(),
+                                                      tr("All files (*)"));
+    return path;
+}
+
+bool AgCliBridge::localPathExists(const QString &path) const
+{
+    return !path.isEmpty() && QFileInfo(path).isDir();
+}
+
+QString AgCliBridge::pickLocalRepoDir()
+{
+    return QFileDialog::getExistingDirectory(QApplication::activeWindow(),
+                                             tr("Select local repository folder"),
+                                             QDir::homePath());
+}
+
+// Returns the "owner/repo" tail of a remote URL, tolerating https/ssh/scp forms
+// and a trailing ".git", or an empty string when the URL cannot be parsed.
+static QString normalizedRepoTail(const QString &url)
+{
+    QString norm = url.trimmed();
+    const QStringList schemes = {QStringLiteral("https://"), QStringLiteral("http://"),
+                                 QStringLiteral("ssh://"), QStringLiteral("git://")};
+    for (const QString &scheme : schemes) {
+        if (norm.startsWith(scheme)) {
+            norm.remove(0, scheme.size());
+            break;
+        }
+    }
+    if (norm.contains(QLatin1Char(':')))
+        norm = norm.section(QLatin1Char(':'), -1); // scp syntax: git@host:owner/repo
+    if (norm.endsWith(QLatin1String(".git")))
+        norm.chop(4);
+    return norm;
+}
+
+void AgCliBridge::linkLocalPath(const QString &repoFullName, const QString &path)
+{
+    const QString dir = path.trimmed();
+    if (dir.isEmpty() || !QFileInfo(dir).isDir()) {
+        emit localPathLinked(repoFullName, false, tr("The selected folder is not a clone of %1.").arg(repoFullName));
+        return;
+    }
+
+    QProcess proc;
+    proc.start(QStringLiteral("git"), {QStringLiteral("-C"), dir, QStringLiteral("remote"),
+                                       QStringLiteral("get-url"), QStringLiteral("origin")});
+    QString url;
+    if (proc.waitForStarted(2000) && proc.waitForFinished(5000) && proc.exitCode() == 0)
+        url = QString::fromUtf8(proc.readAllStandardOutput()).trimmed();
+
+    const QString tail = normalizedRepoTail(url);
+    if (tail.isEmpty() || !tail.endsWith(repoFullName)) {
+        emit localPathLinked(repoFullName, false,
+                             tr("The selected folder is not a clone of %1.").arg(repoFullName));
+        return;
+    }
+
+    rememberLocalPath(repoFullName, dir);
+    emit localPathLinked(repoFullName, true, dir);
+}
+
+void AgCliBridge::refreshAuth()
+{
+    enqueue(Op::Auth, {QStringLiteral("auth"), QStringLiteral("status"), QStringLiteral("--json")});
+}
+
+void AgCliBridge::login()
+{
+    enqueue(Op::Login, {QStringLiteral("auth"), QStringLiteral("login")});
+}
+
+void AgCliBridge::loginWithToken(const QString &token)
+{
+    const QString trimmed = token.trimmed();
+    if (trimmed.isEmpty()) {
+        emit loginFinished(false, tr("No token provided."));
+        return;
+    }
+    Job job;
+    job.op = Op::Login;
+    job.args = QStringList{QStringLiteral("auth"), QStringLiteral("login"), QStringLiteral("--with-token")};
+    job.stdinData = trimmed;
+    m_pending.enqueue(job);
+    startNext();
+}
+
+void AgCliBridge::cancelLogin()
+{
+    const auto running = m_running;
+    for (QProcess *proc : running) {
+        if (static_cast<Op>(proc->property("op").toInt()) == Op::Login)
+            proc->kill();
+    }
+}
+
+void AgCliBridge::logout()
+{
+    enqueue(Op::Logout, {QStringLiteral("auth"), QStringLiteral("logout")});
+}
+
+void AgCliBridge::listRepos(int limit)
+{
+    enqueue(Op::Repos, {QStringLiteral("repo"), QStringLiteral("list"),
+                        QStringLiteral("--limit"), QString::number(limit > 0 ? limit : kDefaultLimit),
+                        QStringLiteral("--json")});
+}
+
+void AgCliBridge::searchRepos(const QString &query)
+{
+    enqueue(Op::Search, {QStringLiteral("search"), QStringLiteral("repositories"), query,
+                         QStringLiteral("--json")});
+}
+
+void AgCliBridge::listStarred(int limit)
+{
+    enqueue(Op::Starred, {QStringLiteral("user"), QStringLiteral("starred"),
+                          QStringLiteral("--limit"), QString::number(limit > 0 ? limit : kDefaultLimit),
+                          QStringLiteral("--json")});
+}
+
+void AgCliBridge::listWatching(int limit)
+{
+    enqueue(Op::Watching, {QStringLiteral("user"), QStringLiteral("watching"),
+                           QStringLiteral("--limit"), QString::number(limit > 0 ? limit : kDefaultLimit),
+                           QStringLiteral("--json")});
+}
+
+void AgCliBridge::viewRepo(const QString &repo)
+{
+    enqueue(Op::ViewRepo, {QStringLiteral("repo"), QStringLiteral("view"), repo,
+                           QStringLiteral("--json")});
+}
+
+void AgCliBridge::listPullRequests(const QString &repo, const QString &state)
+{
+    enqueue(Op::PullRequests, {QStringLiteral("pr"), QStringLiteral("list"), repo,
+                               QStringLiteral("--state"), state.isEmpty() ? QStringLiteral("open") : state,
+                               QStringLiteral("--limit"), QString::number(kDefaultLimit),
+                               QStringLiteral("--json")});
+}
+
+void AgCliBridge::listIssues(const QString &repo, const QString &state)
+{
+    enqueue(Op::Issues, {QStringLiteral("issue"), QStringLiteral("list"), repo,
+                         QStringLiteral("--state"), state.isEmpty() ? QStringLiteral("open") : state,
+                         QStringLiteral("--limit"), QString::number(kDefaultLimit),
+                         QStringLiteral("--json")});
+}
+
+void AgCliBridge::listBranches(const QString &repo)
+{
+    enqueue(Op::Branches, {QStringLiteral("branch"), QStringLiteral("list"), repo, QStringLiteral("--json")});
+}
+
+void AgCliBridge::listCommits(const QString &repo)
+{
+    enqueue(Op::Commits, {QStringLiteral("commit"), QStringLiteral("list"), repo, QStringLiteral("--json")});
+}
+
+void AgCliBridge::listReleases(const QString &repo)
+{
+    enqueue(Op::Releases, {QStringLiteral("release"), QStringLiteral("list"), repo, QStringLiteral("--json")});
+}
+
+void AgCliBridge::listNotifications()
+{
+    enqueue(Op::Notifications, {QStringLiteral("notification"), QStringLiteral("list"), QStringLiteral("--json")});
+}
+
+void AgCliBridge::cloneRepo(const QString &repo, const QString &directory)
+{
+    QStringList args{QStringLiteral("repo"), QStringLiteral("clone"), repo};
+    if (!directory.isEmpty())
+        args << directory;
+    enqueue(Op::Clone, args);
+}
+
+void AgCliBridge::browse(const QString &url)
+{
+    QDesktopServices::openUrl(QUrl::fromUserInput(url));
+}
+
+QString AgCliBridge::defaultCloneDir(const QString &repoFullName) const
+{
+    QString name = repoFullName.section(QLatin1Char('/'), -1);
+    return QStandardPaths::writableLocation(QStandardPaths::HomeLocation)
+           + QStringLiteral("/git/") + name;
+}
+
+QString AgCliBridge::localPathFor(const QString &repoFullName) const
+{
+    return QSettings().value(QStringLiteral("localRepos/") + repoFullName).toString();
+}
+
+void AgCliBridge::rememberLocalPath(const QString &repoFullName, const QString &path)
+{
+    QSettings().setValue(QStringLiteral("localRepos/") + repoFullName, path);
+}
+
+void AgCliBridge::enqueue(Op op, const QStringList &args)
+{
+    m_pending.enqueue({op, args, QString()});
+    startNext();
+}
+
+void AgCliBridge::startNext()
+{
+    while (m_active < kMaxConcurrent && !m_pending.isEmpty()) {
+        const Job job = m_pending.dequeue();
+        QProcess *proc = new QProcess(this);
+        proc->setProperty("op", static_cast<int>(job.op));
+        m_running.append(proc);
+        ++m_active;
+        emit busyChanged();
+
+        if (job.op == Op::Clone || job.op == Op::Login) {
+            const bool isLogin = (job.op == Op::Login);
+            connect(proc, &QProcess::readyReadStandardOutput, this, [this, proc, isLogin]() {
+                QString text = QString::fromUtf8(proc->readAllStandardOutput());
+                text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+                if (isLogin)
+                    emit loginProgress(text);
+                else
+                    emit cloneProgress(text);
+            });
+            connect(proc, &QProcess::readyReadStandardError, this, [this, proc, isLogin]() {
+                QString text = QString::fromUtf8(proc->readAllStandardError());
+                text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+                if (isLogin)
+                    emit loginProgress(text);
+                else
+                    emit cloneProgress(text);
+            });
+        }
+
+        connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+                [this, proc](int exitCode, QProcess::ExitStatus) {
+                    onJobFinished(proc, exitCode);
+                });
+
+        proc->start(m_customPath.isEmpty() ? QStringLiteral("ag-cli") : m_customPath, job.args);
+        if (!job.stdinData.isEmpty()) {
+            proc->write(job.stdinData.toUtf8());
+            proc->write("\n");
+            proc->closeWriteChannel();
+        }
+    }
+}
+
+void AgCliBridge::onJobFinished(QProcess *proc, int exitCode)
+{
+    const Op op = static_cast<Op>(proc->property("op").toInt());
+    const QByteArray out = proc->readAllStandardOutput();
+    const QByteArray err = proc->readAllStandardError();
+    const bool failedToStart = (proc->error() == QProcess::FailedToStart);
+
+    m_running.removeOne(proc);
+    proc->deleteLater();
+    --m_active;
+    emit busyChanged();
+
+    if (failedToStart) {
+        setAvailable(false);
+        setAuth(false, QString());
+        emit errorOccurred(opName(op), tr("ag-cli was not found. Install it and make sure it is on your PATH."));
+    } else if (op == Op::Clone) {
+        if (exitCode == 0) {
+            const QStringList args = proc->arguments();
+            // ag-cli repo clone <repo> [<dir>]
+            if (args.size() >= 4)
+                rememberLocalPath(args.value(2), args.value(3));
+            emit cloneFinished(true, QString());
+        } else {
+            emit cloneFinished(false, stderrSummary(err, exitCode));
+        }
+    } else if (op == Op::Login) {
+        if (exitCode == 0) {
+            emit loginFinished(true, QString());
+            refreshAuth();
+        } else {
+            emit loginFinished(false, stderrSummary(err, exitCode));
+        }
+    } else if (op == Op::Logout) {
+        if (exitCode == 0) {
+            emit logoutFinished(true, QString());
+            refreshAuth();
+        } else {
+            emit logoutFinished(false, stderrSummary(err, exitCode));
+        }
+    } else if (op == Op::Detect) {
+        if (exitCode == 0) {
+            const QJsonDocument doc = QJsonDocument::fromJson(out);
+            setAvailable(true);
+            // Prefer the user-provided path; fall back to PATH lookup for display.
+            QString cliPath = m_customPath;
+            if (cliPath.isEmpty())
+                cliPath = QStandardPaths::findExecutable(QStringLiteral("ag-cli"));
+            if (!cliPath.isEmpty() && cliPath != m_cliPath) {
+                m_cliPath = cliPath;
+                emit cliPathChanged();
+            }
+            const QString version = doc.object().value(QStringLiteral("version")).toString();
+            if (!version.isEmpty() && version != m_version) {
+                m_version = version;
+                emit versionChanged();
+            }
+            refreshAuth();
+        } else {
+            setAvailable(false);
+            setAuth(false, QString());
+            emit errorOccurred(opName(op), stderrSummary(err, exitCode));
+        }
+    } else if (op == Op::Auth) {
+        const QJsonDocument doc = QJsonDocument::fromJson(out);
+        if (doc.isObject()) {
+            const QJsonObject obj = doc.object();
+            const QJsonValue acct = obj.value(QStringLiteral("localAccount"));
+            const QString account = acct.isString() ? acct.toString() : QString();
+            if (account != m_account) {
+                m_account = account;
+                // account rides on the authOkChanged notify signal.
+            }
+            setAuth(obj.value(QStringLiteral("ok")).toBool(),
+                    obj.value(QStringLiteral("message")).toString());
+        } else {
+            setAuth(false, stderrSummary(err, exitCode));
+        }
+    } else if (exitCode != 0) {
+        emit errorOccurred(opName(op), stderrSummary(err, exitCode));
+    } else {
+        const QJsonDocument doc = QJsonDocument::fromJson(out);
+        dispatch(op, doc);
+    }
+
+    startNext();
+}
+
+void AgCliBridge::dispatch(Op op, const QJsonDocument &doc)
+{
+    // repo view returns a single JSON object, unlike the list operations.
+    if (op == Op::ViewRepo) {
+        if (!doc.isObject()) {
+            emit errorOccurred(opName(op), tr("Unexpected response from ag-cli."));
+            return;
+        }
+        emit repoReady(doc.object().toVariantMap());
+        return;
+    }
+    if (!doc.isArray() && !doc.isNull()) {
+        emit errorOccurred(opName(op), tr("Unexpected response from ag-cli."));
+        return;
+    }
+    const QVariantList list = doc.isNull() ? QVariantList() : doc.array().toVariantList();
+    switch (op) {
+    case Op::Repos:
+    case Op::Search:
+        emit reposReady(list);
+        break;
+    case Op::Starred:
+        emit starredReady(list);
+        break;
+    case Op::Watching:
+        emit watchingReady(list);
+        break;
+    case Op::PullRequests:
+        emit pullRequestsReady(list);
+        break;
+    case Op::Issues:
+        emit issuesReady(list);
+        break;
+    case Op::Branches:
+        emit branchesReady(list);
+        break;
+    case Op::Commits:
+        emit commitsReady(list);
+        break;
+    case Op::Releases:
+        emit releasesReady(list);
+        break;
+    case Op::Notifications:
+        emit notificationsReady(list);
+        break;
+    default:
+        break;
+    }
+}
+
+QString AgCliBridge::opName(Op op) const
+{
+    switch (op) {
+    case Op::Detect: return QStringLiteral("cli");
+    case Op::Auth: return QStringLiteral("auth");
+    case Op::Repos: return QStringLiteral("repos");
+    case Op::Search: return QStringLiteral("repos");
+    case Op::Starred: return QStringLiteral("starred");
+    case Op::Watching: return QStringLiteral("watching");
+    case Op::ViewRepo: return QStringLiteral("repo");
+    case Op::PullRequests: return QStringLiteral("prs");
+    case Op::Issues: return QStringLiteral("issues");
+    case Op::Branches: return QStringLiteral("branches");
+    case Op::Commits: return QStringLiteral("commits");
+    case Op::Releases: return QStringLiteral("releases");
+    case Op::Notifications: return QStringLiteral("notifications");
+    case Op::Clone: return QStringLiteral("clone");
+    case Op::Login: return QStringLiteral("login");
+    case Op::Logout: return QStringLiteral("logout");
+    }
+    return QStringLiteral("cli");
+}
+
+QString AgCliBridge::stderrSummary(const QByteArray &err, int exitCode) const
+{
+    const QString text = QString::fromUtf8(err).trimmed();
+    if (!text.isEmpty()) {
+        const QStringList lines = text.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        if (!lines.isEmpty())
+            return lines.last().trimmed();
+    }
+    return tr("ag-cli failed with exit code %1.").arg(exitCode);
+}
+
+void AgCliBridge::setAvailable(bool available)
+{
+    if (m_available == available)
+        return;
+    m_available = available;
+    emit availableChanged();
+}
+
+void AgCliBridge::setAuth(bool ok, const QString &message)
+{
+    if (m_authOk == ok && m_authMessage == message)
+        return;
+    m_authOk = ok;
+    m_authMessage = message;
+    emit authOkChanged();
+}
