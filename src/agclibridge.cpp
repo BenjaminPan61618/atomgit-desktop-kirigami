@@ -9,9 +9,15 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QQuickTextDocument>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QTextFrame>
+#include <QTextImageFormat>
 #include <QUrl>
+#include <functional>
 
 namespace {
 constexpr int kMaxConcurrent = 4;
@@ -235,6 +241,84 @@ void AgCliBridge::listNotifications()
     enqueue(Op::Notifications, {QStringLiteral("notification"), QStringLiteral("list"), QStringLiteral("--json")});
 }
 
+void AgCliBridge::listRepoContents(const QString &repo, const QString &path, const QString &ref)
+{
+    const QString dir = path.isEmpty() ? QStringLiteral(".") : path;
+    Job job;
+    job.op = Op::RepoContents;
+    job.args = QStringList{QStringLiteral("repo"), QStringLiteral("content"), QStringLiteral("list"),
+                           repo, dir, QStringLiteral("--json")};
+    if (!ref.isEmpty())
+        job.args << QStringLiteral("--ref") << ref;
+    job.context = dir;
+    job.repo = repo;
+    m_pending.enqueue(job);
+    startNext();
+}
+
+void AgCliBridge::readRepoFile(const QString &repo, const QString &path, const QString &ref)
+{
+    Job job;
+    job.op = Op::RepoFile;
+    job.args = QStringList{QStringLiteral("repo"), QStringLiteral("content"), QStringLiteral("view"),
+                           repo, path, QStringLiteral("--json")};
+    if (!ref.isEmpty())
+        job.args << QStringLiteral("--ref") << ref;
+    job.context = path;
+    job.repo = repo;
+    m_pending.enqueue(job);
+    startNext();
+}
+
+void AgCliBridge::capImageWidth(QVariant docVar, qreal maxWidth, QUrl matchUrl, qreal naturalWidth)
+{
+    QQuickTextDocument *quickDoc = docVar.value<QQuickTextDocument *>();
+    QTextDocument *doc = quickDoc ? quickDoc->textDocument() : nullptr;
+    if (!doc || maxWidth <= 0)
+        return;
+
+    std::function<void(QTextFrame *)> walk = [&](QTextFrame *frame) {
+        for (QTextFrame::iterator it = frame->begin(); it != frame->end(); ++it) {
+            if (it.currentFrame()) {
+                walk(it.currentFrame());
+                continue;
+            }
+            const QTextBlock block = it.currentBlock();
+            if (!block.isValid())
+                continue;
+            for (QTextBlock::iterator bit = block.begin(); !bit.atEnd(); ++bit) {
+                const QTextFragment frag = bit.fragment();
+                if (!frag.isValid() || !frag.charFormat().isImageFormat())
+                    continue;
+                QTextImageFormat fmt = frag.charFormat().toImageFormat();
+                if (!matchUrl.isEmpty()) {
+                    // Probe-driven: cap one image whose natural size is known.
+                    // The format stores the name as written in the markdown;
+                    // resolve it the same way the image handler does.
+                    QUrl url(fmt.name());
+                    if (url.isRelative() && !doc->baseUrl().isEmpty())
+                        url = doc->baseUrl().resolved(url);
+                    if (url != matchUrl)
+                        continue;
+                    if (naturalWidth <= maxWidth || fmt.width() == maxWidth)
+                        continue;
+                } else {
+                    // Resize pass: re-cap images already carrying an explicit
+                    // width larger than the available space.
+                    if (fmt.width() <= 0 || fmt.width() <= maxWidth)
+                        continue;
+                }
+                QTextCursor cursor(doc);
+                cursor.setPosition(frag.position());
+                cursor.setPosition(frag.position() + frag.length(), QTextCursor::KeepAnchor);
+                fmt.setWidth(maxWidth);
+                cursor.mergeCharFormat(fmt);
+            }
+        }
+    };
+    walk(doc->rootFrame());
+}
+
 void AgCliBridge::cloneRepo(const QString &repo, const QString &directory)
 {
     QStringList args{QStringLiteral("repo"), QStringLiteral("clone"), repo};
@@ -267,7 +351,12 @@ void AgCliBridge::rememberLocalPath(const QString &repoFullName, const QString &
 
 void AgCliBridge::enqueue(Op op, const QStringList &args)
 {
-    m_pending.enqueue({op, args, QString()});
+    enqueue(op, args, QString());
+}
+
+void AgCliBridge::enqueue(Op op, const QStringList &args, const QString &context)
+{
+    m_pending.enqueue({op, args, QString(), context});
     startNext();
 }
 
@@ -277,6 +366,8 @@ void AgCliBridge::startNext()
         const Job job = m_pending.dequeue();
         QProcess *proc = new QProcess(this);
         proc->setProperty("op", static_cast<int>(job.op));
+        proc->setProperty("context", job.context);
+        proc->setProperty("repo", job.repo);
         m_running.append(proc);
         ++m_active;
         emit busyChanged();
@@ -397,14 +488,38 @@ void AgCliBridge::onJobFinished(QProcess *proc, int exitCode)
         emit errorOccurred(opName(op), stderrSummary(err, exitCode));
     } else {
         const QJsonDocument doc = QJsonDocument::fromJson(out);
-        dispatch(op, doc);
+        dispatch(op, doc, proc->property("repo").toString(), proc->property("context").toString());
     }
 
     startNext();
 }
 
-void AgCliBridge::dispatch(Op op, const QJsonDocument &doc)
+void AgCliBridge::dispatch(Op op, const QJsonDocument &doc, const QString &repo, const QString &context)
 {
+    // repo content list returns a JSON array of directory entries; the
+    // requested repo and path ride along so the UI can match late responses.
+    if (op == Op::RepoContents) {
+        const QVariantList list = doc.isNull() ? QVariantList() : doc.array().toVariantList();
+        emit contentsReady(repo, context, list);
+        return;
+    }
+    // repo content view --json returns a single file object with Base64 content.
+    if (op == Op::RepoFile) {
+        if (!doc.isObject()) {
+            emit errorOccurred(opName(op), tr("Unexpected response from ag-cli."));
+            return;
+        }
+        QVariantMap file = doc.object().toVariantMap();
+        if (file.value(QStringLiteral("encoding")).toString() == QStringLiteral("base64")) {
+            QByteArray encoded = file.value(QStringLiteral("content")).toString().toUtf8();
+            encoded.replace('\n', QByteArray());
+            encoded.replace('\r', QByteArray());
+            file.insert(QStringLiteral("text"),
+                        QString::fromUtf8(QByteArray::fromBase64(encoded)));
+        }
+        emit fileReady(repo, context, file);
+        return;
+    }
     // repo view returns a single JSON object, unlike the list operations.
     if (op == Op::ViewRepo) {
         if (!doc.isObject()) {
@@ -469,6 +584,8 @@ QString AgCliBridge::opName(Op op) const
     case Op::Commits: return QStringLiteral("commits");
     case Op::Releases: return QStringLiteral("releases");
     case Op::Notifications: return QStringLiteral("notifications");
+    case Op::RepoContents: return QStringLiteral("contents");
+    case Op::RepoFile: return QStringLiteral("file");
     case Op::Clone: return QStringLiteral("clone");
     case Op::Login: return QStringLiteral("login");
     case Op::Logout: return QStringLiteral("logout");

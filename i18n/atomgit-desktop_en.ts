@@ -209,6 +209,53 @@
     </message>
 </context>
 <context>
+    <name>CodeTab</name>
+    <message>
+        <source>README</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is too large to preview.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ref: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default branch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to README</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No README found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rendered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Raw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toggle rendered/raw view</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GitBridge</name>
     <message>
         <source>git status failed</source>
@@ -322,6 +369,10 @@
     </message>
     <message>
         <source>The recorded local path no longer exists. Link the repository folder again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

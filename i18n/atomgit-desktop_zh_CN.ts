@@ -209,6 +209,53 @@
     </message>
 </context>
 <context>
+    <name>CodeTab</name>
+    <message>
+        <source>README</source>
+        <translation>README</translation>
+    </message>
+    <message>
+        <source>%1 is too large to preview.</source>
+        <translation>%1 过大，无法预览。</translation>
+    </message>
+    <message>
+        <source>Ref: %1</source>
+        <translation>引用：%1</translation>
+    </message>
+    <message>
+        <source>Default branch</source>
+        <translation>默认分支</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>No files.</source>
+        <translation>暂无文件。</translation>
+    </message>
+    <message>
+        <source>Back to README</source>
+        <translation>返回 README</translation>
+    </message>
+    <message>
+        <source>No README found.</source>
+        <translation>未找到 README。</translation>
+    </message>
+    <message>
+        <source>Rendered</source>
+        <translation>渲染</translation>
+    </message>
+    <message>
+        <source>Raw</source>
+        <translation>源码</translation>
+    </message>
+    <message>
+        <source>Toggle rendered/raw view</source>
+        <translation>切换渲染/源码视图</translation>
+    </message>
+</context>
+<context>
     <name>GitBridge</name>
     <message>
         <source>git status failed</source>
@@ -324,6 +371,10 @@
     <message>
         <source>The recorded local path no longer exists. Link the repository folder again.</source>
         <translation>记录的本地路径已不存在，请重新关联仓库文件夹。</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>代码</translation>
     </message>
 </context>
 <context>

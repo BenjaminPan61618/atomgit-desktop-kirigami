@@ -5,6 +5,7 @@
         <file>ReposPage.qml</file>
         <file>RepoDetailPage.qml</file>
         <file>ListTab.qml</file>
+        <file>CodeTab.qml</file>
         <file>NotificationsPage.qml</file>
         <file>CloneDialog.qml</file>
         <file>ChangesPage.qml</file>

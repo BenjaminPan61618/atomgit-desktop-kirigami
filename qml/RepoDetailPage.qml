@@ -142,6 +142,7 @@ Kirigami.Page {
             id: tabBar
             Layout.fillWidth: true
 
+            QQC2.TabButton { text: qsTr("Code") }
             QQC2.TabButton { text: qsTr("Pull Requests") }
             QQC2.TabButton { text: qsTr("Issues") }
             QQC2.TabButton { text: qsTr("Commits") }
@@ -156,6 +157,12 @@ Kirigami.Page {
             clip: true
             currentIndex: tabBar.currentIndex
             onCurrentIndexChanged: page.loadCurrentTab()
+
+            CodeTab {
+                id: codeTab
+                repoFullName: (page.repo && page.repo.fullName) ? page.repo.fullName : ""
+                defaultBranch: (page.repo && page.repo.defaultBranch) ? page.repo.defaultBranch : ""
+            }
 
             ListTab {
                 id: prsTab

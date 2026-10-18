@@ -5,6 +5,7 @@
 #include <QQueue>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -52,6 +53,14 @@ public:
     Q_INVOKABLE void listCommits(const QString &repo);
     Q_INVOKABLE void listReleases(const QString &repo);
     Q_INVOKABLE void listNotifications();
+    Q_INVOKABLE void listRepoContents(const QString &repo, const QString &path, const QString &ref);
+    Q_INVOKABLE void readRepoFile(const QString &repo, const QString &path, const QString &ref);
+    // Cap displayed image widths inside a rich-text preview document.
+    // Without matchUrl: re-cap any image carrying an explicit width above
+    // maxWidth (e.g. after a window resize). With matchUrl + naturalWidth:
+    // cap that specific image once its natural size is known.
+    Q_INVOKABLE void capImageWidth(QVariant docVar, qreal maxWidth,
+                                   QUrl matchUrl = QUrl(), qreal naturalWidth = 0);
     Q_INVOKABLE void cloneRepo(const QString &repo, const QString &directory);
     Q_INVOKABLE void browse(const QString &url);
     Q_INVOKABLE QString defaultCloneDir(const QString &repoFullName) const;
@@ -77,6 +86,8 @@ Q_SIGNALS:
     void commitsReady(const QVariantList &items);
     void releasesReady(const QVariantList &items);
     void notificationsReady(const QVariantList &items);
+    void contentsReady(const QString &repo, const QString &path, const QVariantList &entries);
+    void fileReady(const QString &repo, const QString &path, const QVariantMap &file);
     void cloneProgress(const QString &text);
     void cloneFinished(bool ok, const QString &message);
     void loginProgress(const QString &text);
@@ -100,6 +111,8 @@ private:
         Commits,
         Releases,
         Notifications,
+        RepoContents,
+        RepoFile,
         Clone,
         Login,
         Logout
@@ -109,12 +122,15 @@ private:
         Op op;
         QStringList args;
         QString stdinData;
+        QString context; // e.g. the content path a listing/read belongs to
+        QString repo;    // full repo name for content ops, so QML can match responses
     };
 
     void enqueue(Op op, const QStringList &args);
+    void enqueue(Op op, const QStringList &args, const QString &context);
     void startNext();
     void onJobFinished(QProcess *proc, int exitCode);
-    void dispatch(Op op, const QJsonDocument &doc);
+    void dispatch(Op op, const QJsonDocument &doc, const QString &repo, const QString &context);
     QString opName(Op op) const;
     QString stderrSummary(const QByteArray &err, int exitCode) const;
     void setAvailable(bool available);
