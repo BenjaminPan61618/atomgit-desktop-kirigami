@@ -397,6 +397,22 @@
         <translation>在浏览器中打开</translation>
     </message>
     <message>
+        <source>Clone</source>
+        <translation>克隆</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <source>Copy Link</source>
+        <translation>复制链接</translation>
+    </message>
+    <message>
+        <source>Repository link copied.</source>
+        <translation>已复制仓库链接。</translation>
+    </message>
+    <message>
         <source>Forks: %1</source>
         <translation>Fork：%1</translation>
     </message>

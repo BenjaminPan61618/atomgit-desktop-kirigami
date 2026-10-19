@@ -396,6 +396,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repository link copied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Local Changes</source>
         <translation type="unfinished"></translation>
     </message>

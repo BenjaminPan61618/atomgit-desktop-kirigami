@@ -63,6 +63,7 @@ public:
                                    QUrl matchUrl = QUrl(), qreal naturalWidth = 0);
     Q_INVOKABLE void cloneRepo(const QString &repo, const QString &directory);
     Q_INVOKABLE void browse(const QString &url);
+    Q_INVOKABLE void copyToClipboard(const QString &text);
     Q_INVOKABLE QString defaultCloneDir(const QString &repoFullName) const;
     Q_INVOKABLE QString localPathFor(const QString &repoFullName) const;
     Q_INVOKABLE bool localPathExists(const QString &path) const;

@@ -13,6 +13,10 @@ QQC2.Dialog {
     property bool done: false
     property bool ok: false
     property string resultMessage: ""
+    // -1 = no percentage seen yet (indeterminate), 0..100 once git reports one.
+    property int progressPercent: -1
+
+    signal cloneSucceeded()
 
     function openFor(repoFullName) {
         repo = repoFullName
@@ -20,6 +24,7 @@ QQC2.Dialog {
         done = false
         ok = false
         resultMessage = ""
+        progressPercent = -1
         progressArea.text = ""
         dirField.text = defaultDir()
         open()
@@ -65,6 +70,22 @@ QQC2.Dialog {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            visible: dialog.cloning
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.ProgressBar {
+                Layout.fillWidth: true
+                indeterminate: dialog.progressPercent < 0
+                value: dialog.progressPercent / 100
+            }
+            QQC2.Label {
+                visible: dialog.progressPercent >= 0
+                text: dialog.progressPercent + "%"
+            }
+        }
+
         QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: Kirigami.Units.gridUnit * 8
@@ -95,6 +116,7 @@ QQC2.Dialog {
             onClicked: {
                 dialog.cloning = true
                 dialog.done = false
+                dialog.progressPercent = -1
                 progressArea.text = ""
                 agCli.cloneRepo(dialog.repo, dirField.text.trim())
             }
@@ -117,6 +139,11 @@ QQC2.Dialog {
     Connections {
         target: agCli
         function onCloneProgress(text) {
+            // git reports per-stage percentages ("Receiving objects: 45%");
+            // show the latest one as an approximate overall progress.
+            var m = text.match(/(\d+)%/g)
+            if (m)
+                dialog.progressPercent = parseInt(m[m.length - 1])
             progressArea.append(text.replace(/\n+/g, "\n").trim())
         }
         function onCloneFinished(ok, message) {
@@ -124,6 +151,8 @@ QQC2.Dialog {
             dialog.done = true
             dialog.ok = ok
             dialog.resultMessage = message
+            if (ok)
+                dialog.cloneSucceeded()
         }
     }
 }

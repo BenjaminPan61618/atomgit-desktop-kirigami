@@ -14,16 +14,34 @@ Kirigami.Page {
     padding: 0
 
     actions.main: Kirigami.Action {
-        text: qsTr("Open in Browser")
-        icon.name: "internet-web-browser"
-        onTriggered: agCli.browse(page.repo.url)
+        text: qsTr("Local Changes")
+        icon.name: "vcs-diff"
+        onTriggered: page.openLocalChanges()
+    }
+
+    actions.right: Kirigami.Action {
+        text: qsTr("Clone")
+        icon.name: page.cloneJustDone ? "dialog-ok" : "edit-clone"
+        onTriggered: cloneDialog.openFor(page.repo.fullName)
     }
 
     actions.contextualActions: [
         Kirigami.Action {
-            text: qsTr("Local Changes")
-            icon.name: "vcs-diff"
-            onTriggered: page.openLocalChanges()
+            text: qsTr("More")
+            icon.name: "overflow-menu"
+            Kirigami.Action {
+                text: qsTr("Open in Browser")
+                icon.name: "internet-web-browser"
+                onTriggered: agCli.browse(page.repo.url)
+            }
+            Kirigami.Action {
+                text: qsTr("Copy Link")
+                icon.name: "edit-copy"
+                onTriggered: {
+                    agCli.copyToClipboard(page.repo.url)
+                    showPassiveNotification(qsTr("Repository link copied."), "short")
+                }
+            }
         }
     ]
 
@@ -230,5 +248,24 @@ Kirigami.Page {
             applicationWindow().lastRepoFullName = page.repo.fullName
         }
         page.loadCurrentTab()
+    }
+
+    CloneDialog { id: cloneDialog }
+
+    // Briefly swap the Clone button icon to a check mark after a successful clone.
+    property bool cloneJustDone: false
+
+    Connections {
+        target: cloneDialog
+        function onCloneSucceeded() {
+            page.cloneJustDone = true
+            cloneDoneTimer.restart()
+        }
+    }
+
+    Timer {
+        id: cloneDoneTimer
+        interval: 2500
+        onTriggered: page.cloneJustDone = false
     }
 }

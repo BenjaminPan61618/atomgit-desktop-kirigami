@@ -1,6 +1,7 @@
 #include "agclibridge.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
@@ -334,6 +335,11 @@ void AgCliBridge::cloneRepo(const QString &repo, const QString &directory)
 void AgCliBridge::browse(const QString &url)
 {
     QDesktopServices::openUrl(QUrl::fromUserInput(url));
+}
+
+void AgCliBridge::copyToClipboard(const QString &text)
+{
+    QGuiApplication::clipboard()->setText(text);
 }
 
 QString AgCliBridge::defaultCloneDir(const QString &repoFullName) const
