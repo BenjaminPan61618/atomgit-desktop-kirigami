@@ -1,5 +1,7 @@
 #include "gitbridge.h"
 
+#include <QDir>
+#include <QFile>
 #include <QProcess>
 #include <QRegularExpression>
 
@@ -66,10 +68,30 @@ void GitBridge::startNext()
 
     m_proc = new QProcess(this);
     m_proc->setProgram(QStringLiteral("git"));
-    QStringList args{QStringLiteral("-c"), QStringLiteral("core.quotePath=false"),
-                     QStringLiteral("-C"), m_repoPath};
+    QStringList args{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")};
+    for (const QString &cfg : m_current.configs)
+        args << QStringLiteral("-c") << cfg;
+    args << QStringLiteral("-C") << m_repoPath;
     args << m_current.args;
     m_proc->setArguments(args);
+
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    // Never block on a terminal prompt: QProcess has no TTY, so prompting
+    // would only stall. Interactive input goes through the retry jobs.
+    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+    // With DISPLAY set but no TTY, git would otherwise launch a graphical
+    // askpass helper and hang forever waiting for it. Force it to fail fast
+    // so the failure surfaces as credentialsNeeded instead.
+    env.insert(QStringLiteral("GIT_ASKPASS"), QStringLiteral("/bin/false"));
+    env.insert(QStringLiteral("SSH_ASKPASS_REQUIRE"), QStringLiteral("never"));
+    // Pin git's messages to English: all error classification (isAuthError,
+    // isGpgError, friendlyError) pattern-matches the English output.
+    env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    const QStringList envKeys = m_current.extraEnv.keys();
+    for (const QString &key : envKeys)
+        env.insert(key, m_current.extraEnv.value(key));
+    m_proc->setProcessEnvironment(env);
+
     connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, &GitBridge::onFinished);
     m_proc->start();
@@ -132,6 +154,45 @@ QString GitBridge::errorMessage(const QString &err) const
     return tail.isEmpty() ? tr("git operation failed") : tail;
 }
 
+// git asking for HTTPS credentials on a terminal we do not have.
+bool GitBridge::isAuthError(const QString &err) const
+{
+    const QString low = err.toLower();
+    return low.contains(QStringLiteral("could not read username"))
+        || low.contains(QStringLiteral("could not read password"))
+        || low.contains(QStringLiteral("authentication failed"))
+        || low.contains(QStringLiteral("authentication required"))
+        || low.contains(QStringLiteral("terminal prompts disabled"));
+}
+
+// Commit signing failed because gpg could not ask for a passphrase.
+bool GitBridge::isGpgError(const QString &err) const
+{
+    const QString low = err.toLower();
+    return low.contains(QStringLiteral("gpg failed to sign"))
+        || low.contains(QStringLiteral("signing failed"))
+        || low.contains(QStringLiteral("no pinentry"))
+        || low.contains(QStringLiteral("inappropriate ioctl"));
+}
+
+// gpg cannot show a pinentry from QProcess; this wrapper feeds it the
+// passphrase the user typed into the app dialog instead.
+QString GitBridge::ensureGpgWrapper()
+{
+    const QString path = QDir::temp().filePath(QStringLiteral("atomgit-gpg-loopback.sh"));
+    if (QFile::exists(path))
+        return path;
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return QString();
+    f.write("#!/bin/sh\n"
+            "exec gpg --batch --yes --pinentry-mode loopback"
+            " --passphrase \"$ATOMGIT_GPG_PASSPHRASE\" \"$@\"\n");
+    f.close();
+    QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::ExeOwner);
+    return path;
+}
+
 void GitBridge::refresh()
 {
     enqueue({Kind::Status,
@@ -174,16 +235,70 @@ void GitBridge::commit(const QString &message, const QVariantList &files)
 
 void GitBridge::pull()
 {
-    enqueue({Kind::Pull, {QStringLiteral("pull"), QStringLiteral("--ff-only")}, {}});
+    enqueue({Kind::Pull, {QStringLiteral("pull"), QStringLiteral("--ff-only")}});
 }
 
-void GitBridge::push()
+QStringList GitBridge::pushArgs() const
 {
     QStringList args{QStringLiteral("push")};
     // No upstream configured: publish the current branch.
     if (m_ahead >= 0 && m_behind < 0)
         args << QStringLiteral("-u") << QStringLiteral("origin") << m_branch;
-    enqueue({Kind::Push, args, {}});
+    return args;
+}
+
+void GitBridge::push()
+{
+    enqueue({Kind::Push, pushArgs()});
+}
+
+// One-shot inline credential helper: it reads the credentials the user typed
+// from job-local env vars, so nothing is written to the repo or global config.
+static QStringList credentialConfigs()
+{
+    return {
+        // Reset inherited helpers so ours is authoritative for this run.
+        QStringLiteral("credential.helper="),
+        QStringLiteral("credential.helper=!f() { echo \"username=$ATOMGIT_GIT_USER\";"
+                       " echo \"password=$ATOMGIT_GIT_PASS\"; }; f"),
+    };
+}
+
+void GitBridge::pushWithCredentials(const QString &username, const QString &password)
+{
+    QProcessEnvironment extra;
+    extra.insert(QStringLiteral("ATOMGIT_GIT_USER"), username);
+    extra.insert(QStringLiteral("ATOMGIT_GIT_PASS"), password);
+    enqueue({Kind::Push, pushArgs(), {}, credentialConfigs(), extra});
+}
+
+void GitBridge::pullWithCredentials(const QString &username, const QString &password)
+{
+    QProcessEnvironment extra;
+    extra.insert(QStringLiteral("ATOMGIT_GIT_USER"), username);
+    extra.insert(QStringLiteral("ATOMGIT_GIT_PASS"), password);
+    enqueue({Kind::Pull, {QStringLiteral("pull"), QStringLiteral("--ff-only")}, {},
+             credentialConfigs(), extra});
+}
+
+void GitBridge::commitWithGpgPassphrase(const QString &passphrase)
+{
+    const QString wrapper = ensureGpgWrapper();
+    if (wrapper.isEmpty() || m_pendingCommitMessage.trimmed().isEmpty()
+        || m_pendingCommitFiles.isEmpty()) {
+        emit opFinished(QStringLiteral("commit"), false,
+                        tr("Cannot retry commit with GPG passphrase."));
+        return;
+    }
+    QProcessEnvironment extra;
+    extra.insert(QStringLiteral("ATOMGIT_GPG_PASSPHRASE"), passphrase);
+    // The files were already staged by the original attempt; only retry the
+    // commit itself, with gpg pointed at the loopback wrapper.
+    QStringList commitArgs{QStringLiteral("commit"), QStringLiteral("-m"),
+                           m_pendingCommitMessage, QStringLiteral("--")};
+    commitArgs << m_pendingCommitFiles;
+    enqueue({Kind::Commit, commitArgs, {},
+             {QStringLiteral("gpg.program=") + wrapper}, extra});
 }
 
 void GitBridge::onFinished(int exitCode, QProcess::ExitStatus status)
@@ -227,6 +342,12 @@ void GitBridge::onFinished(int exitCode, QProcess::ExitStatus status)
         break;
     case Kind::Commit: {
         const bool ok = !crashed && exitCode == 0;
+        if (!ok && isGpgError(err)) {
+            // Signing needs a passphrase: ask via dialog instead of failing.
+            emit gpgPassphraseNeeded(QStringLiteral("commit"),
+                                     !m_current.configs.isEmpty());
+            break;
+        }
         emit opFinished(QStringLiteral("commit"), ok,
                         ok ? tailMessage(out) : errorMessage(err));
         if (ok)
@@ -235,15 +356,21 @@ void GitBridge::onFinished(int exitCode, QProcess::ExitStatus status)
     }
     case Kind::Pull: {
         const bool ok = !crashed && exitCode == 0;
-        emit opFinished(QStringLiteral("pull"), ok,
-                        ok ? tailMessage(out + err) : errorMessage(err));
+        if (!ok && isAuthError(err))
+            emit credentialsNeeded(QStringLiteral("pull"), !m_current.configs.isEmpty());
+        else
+            emit opFinished(QStringLiteral("pull"), ok,
+                            ok ? tailMessage(out + err) : errorMessage(err));
         refresh();
         break;
     }
     case Kind::Push: {
         const bool ok = !crashed && exitCode == 0;
-        emit opFinished(QStringLiteral("push"), ok,
-                        ok ? tailMessage(out + err) : errorMessage(err));
+        if (!ok && isAuthError(err))
+            emit credentialsNeeded(QStringLiteral("push"), !m_current.configs.isEmpty());
+        else
+            emit opFinished(QStringLiteral("push"), ok,
+                            ok ? tailMessage(out + err) : errorMessage(err));
         // Refresh on failure too: e.g. a rejected push may mean the remote
         // state changed relative to what the UI shows.
         refresh();

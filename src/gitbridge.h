@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QQueue>
 #include <QVariantList>
 
@@ -34,6 +35,10 @@ public:
     Q_INVOKABLE void commit(const QString &message, const QVariantList &files);
     Q_INVOKABLE void pull();
     Q_INVOKABLE void push();
+    // Retries after the interactive credential / GPG dialogs.
+    Q_INVOKABLE void pushWithCredentials(const QString &username, const QString &password);
+    Q_INVOKABLE void pullWithCredentials(const QString &username, const QString &password);
+    Q_INVOKABLE void commitWithGpgPassphrase(const QString &passphrase);
 
 signals:
     void repoPathChanged();
@@ -43,6 +48,12 @@ signals:
     void statusReady(const QVariantList &files);
     void diffReady(const QString &path, const QString &text);
     void opFinished(const QString &op, bool ok, const QString &message);
+    // Emitted instead of opFinished(fail) when git asked for interactive
+    // input we cannot provide from QProcess; the UI shows a dialog.
+    // isRetry is true when the failed job already carried credentials, so
+    // the dialog can show "authentication failed, try again".
+    void credentialsNeeded(const QString &op, bool isRetry);   // "push" / "pull"
+    void gpgPassphraseNeeded(const QString &op, bool isRetry); // "commit"
 
 private:
     enum class Kind { Status, Diff, Add, Commit, Pull, Push };
@@ -51,6 +62,8 @@ private:
         Kind kind;
         QStringList args;
         QString filePath; // diff target
+        QStringList configs;            // extra "-c key=value" pairs
+        QProcessEnvironment extraEnv;   // env overrides for this job only
     };
 
     void enqueue(const Job &job);
@@ -61,6 +74,10 @@ private:
     QString tailMessage(const QString &text) const;
     QString friendlyError(const QString &err) const;
     QString errorMessage(const QString &err) const;
+    QStringList pushArgs() const;
+    bool isAuthError(const QString &err) const;
+    bool isGpgError(const QString &err) const;
+    QString ensureGpgWrapper();
 
     QString m_repoPath;
     QString m_branch;

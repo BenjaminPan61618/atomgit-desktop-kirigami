@@ -109,6 +109,50 @@
 <context>
     <name>ChangesPage</name>
     <message>
+        <source>Authentication required</source>
+        <translation>需要身份认证</translation>
+    </message>
+    <message>
+        <source>The remote requires authentication. Enter your username and password (or access token).</source>
+        <translation>远端需要身份认证。请输入用户名和密码（或访问令牌）。</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>用户名</translation>
+    </message>
+    <message>
+        <source>Password or access token</source>
+        <translation>密码或访问令牌</translation>
+    </message>
+    <message>
+        <source>Authentication cancelled.</source>
+        <translation>已取消身份认证。</translation>
+    </message>
+    <message>
+        <source>Authentication failed. Check your credentials and try again.</source>
+        <translation>认证失败。请检查凭据后重试。</translation>
+    </message>
+    <message>
+        <source>Signing failed. Check the passphrase and try again.</source>
+        <translation>签名失败。请检查密钥密码后重试。</translation>
+    </message>
+    <message>
+        <source>GPG passphrase required</source>
+        <translation>需要 GPG 密钥密码</translation>
+    </message>
+    <message>
+        <source>This commit is GPG-signed. Enter the passphrase of your GPG key to sign it.</source>
+        <translation>此提交需要 GPG 签名。请输入您的 GPG 密钥密码以完成签名。</translation>
+    </message>
+    <message>
+        <source>GPG key passphrase</source>
+        <translation>GPG 密钥密码</translation>
+    </message>
+    <message>
+        <source>Commit cancelled: GPG passphrase required.</source>
+        <translation>已取消提交：需要 GPG 密钥密码。</translation>
+    </message>
+    <message>
         <source>Changes — %1</source>
         <translation>更改 — %1</translation>
     </message>
@@ -278,6 +322,10 @@
     <message>
         <source>git operation failed</source>
         <translation>git 操作失败</translation>
+    </message>
+    <message>
+        <source>Cannot retry commit with GPG passphrase.</source>
+        <translation>无法使用 GPG 密钥密码重试提交。</translation>
     </message>
     <message>
         <source>Authentication failed. Run `ag-cli auth login`, then make sure git can use your credentials.</source>

@@ -85,6 +85,117 @@ Kirigami.Page {
                 showPassiveNotification(message || qsTr("%1 failed.").arg(op), "long")
             }
         }
+        function onCredentialsNeeded(op, isRetry) {
+            credDialog.op = op
+            credDialog.showRetryHint = isRetry
+            credDialog.open()
+        }
+        function onGpgPassphraseNeeded(op, isRetry) {
+            gpgDialog.showRetryHint = isRetry
+            gpgDialog.open()
+        }
+    }
+
+    QQC2.Dialog {
+        id: credDialog
+        property string op: "push"
+        property bool showRetryHint: false
+        title: qsTr("Authentication required")
+        modal: true
+        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        width: Math.min(parent.width - Kirigami.Units.gridUnit * 4,
+                        Kirigami.Units.gridUnit * 24)
+
+        function updateOk() {
+            standardButton(QQC2.Dialog.Ok).enabled =
+                userField.text.trim().length > 0 && passField.text.length > 0
+        }
+
+        onOpened: {
+            userField.text = ""
+            passField.text = ""
+            standardButton(QQC2.Dialog.Ok).enabled = false
+            userField.forceActiveFocus()
+        }
+        onAccepted: {
+            if (op === "pull")
+                git.pullWithCredentials(userField.text.trim(), passField.text)
+            else
+                git.pushWithCredentials(userField.text.trim(), passField.text)
+        }
+        onRejected: showPassiveNotification(qsTr("Authentication cancelled."), "short")
+
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                visible: credDialog.showRetryHint
+                type: Kirigami.MessageType.Error
+                text: qsTr("Authentication failed. Check your credentials and try again.")
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("The remote requires authentication. Enter your username and password (or access token).")
+            }
+            QQC2.TextField {
+                id: userField
+                Layout.fillWidth: true
+                placeholderText: qsTr("Username")
+                onTextChanged: credDialog.updateOk()
+                onAccepted: passField.forceActiveFocus()
+            }
+            QQC2.TextField {
+                id: passField
+                Layout.fillWidth: true
+                placeholderText: qsTr("Password or access token")
+                echoMode: TextInput.Password
+                onTextChanged: credDialog.updateOk()
+                onAccepted: credDialog.accept()
+            }
+        }
+    }
+
+    QQC2.Dialog {
+        id: gpgDialog
+        property bool showRetryHint: false
+        title: qsTr("GPG passphrase required")
+        modal: true
+        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        width: Math.min(parent.width - Kirigami.Units.gridUnit * 4,
+                        Kirigami.Units.gridUnit * 24)
+
+        onOpened: {
+            gpgPassField.text = ""
+            standardButton(QQC2.Dialog.Ok).enabled = false
+            gpgPassField.forceActiveFocus()
+        }
+        onAccepted: git.commitWithGpgPassphrase(gpgPassField.text)
+        onRejected: showPassiveNotification(
+            qsTr("Commit cancelled: GPG passphrase required."), "short")
+
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                visible: gpgDialog.showRetryHint
+                type: Kirigami.MessageType.Error
+                text: qsTr("Signing failed. Check the passphrase and try again.")
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("This commit is GPG-signed. Enter the passphrase of your GPG key to sign it.")
+            }
+            QQC2.TextField {
+                id: gpgPassField
+                Layout.fillWidth: true
+                placeholderText: qsTr("GPG key passphrase")
+                echoMode: TextInput.Password
+                onTextChanged: gpgDialog.standardButton(QQC2.Dialog.Ok).enabled = text.length > 0
+                onAccepted: gpgDialog.accept()
+            }
+        }
     }
 
     ListModel { id: fileModel }

@@ -109,6 +109,50 @@
 <context>
     <name>ChangesPage</name>
     <message>
+        <source>Authentication required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The remote requires authentication. Enter your username and password (or access token).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password or access token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Authentication cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Authentication failed. Check your credentials and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Signing failed. Check the passphrase and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GPG passphrase required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This commit is GPG-signed. Enter the passphrase of your GPG key to sign it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GPG key passphrase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Commit cancelled: GPG passphrase required.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Changes — %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -276,6 +320,10 @@
     </message>
     <message>
         <source>git operation failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot retry commit with GPG passphrase.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
