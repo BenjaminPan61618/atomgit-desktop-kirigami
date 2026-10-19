@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QIcon>
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -14,6 +15,7 @@ int main(int argc, char *argv[])
     QApplication::setApplicationName(QStringLiteral("atomgit-desktop"));
     QApplication::setOrganizationName(QStringLiteral("AtomGit"));
     QApplication::setApplicationVersion(QStringLiteral(ATOMGIT_DESKTOP_VERSION));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/ag-desktop-kirigami.png")));
 
     QTranslator translator;
     const QString lang = QLocale::system().name();

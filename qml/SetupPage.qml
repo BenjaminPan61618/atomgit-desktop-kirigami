@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 
 Kirigami.Page {
     id: page
@@ -216,11 +216,22 @@ Kirigami.Page {
             text: agCli.authMessage
         }
 
-        QQC2.Button {
+        RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Recheck")
-            icon.name: "view-refresh"
-            onClicked: agCli.recheck()
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.Button {
+                visible: page.mode === "missing"
+                icon.name: "download"
+                text: qsTr("Download ag-cli")
+                onClicked: agCli.browse("https://atomgit.com/hust-open-atom-club/atomgit-cli")
+            }
+
+            QQC2.Button {
+                text: qsTr("Recheck")
+                icon.name: "view-refresh"
+                onClicked: agCli.recheck()
+            }
         }
     }
 

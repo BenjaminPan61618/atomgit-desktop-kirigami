@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 
 // Code tab for RepoDetailPage: a lazily-expanded repository file tree on the
 // left plus a README / file preview pane on the right. Listings and file

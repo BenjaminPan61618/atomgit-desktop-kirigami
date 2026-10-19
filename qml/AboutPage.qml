@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 
 Kirigami.Page {
     id: page
@@ -16,11 +16,14 @@ Kirigami.Page {
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 40)
         spacing: Kirigami.Units.largeSpacing
 
-        Kirigami.Icon {
+        Image {
             Layout.alignment: Qt.AlignHCenter
-            source: "applications-development"
-            Layout.preferredWidth: Kirigami.Units.iconSizes.huge
-            Layout.preferredHeight: Kirigami.Units.iconSizes.huge
+            source: "qrc:/icons/ag-desktop-kirigami.png"
+            sourceSize.width: Kirigami.Units.iconSizes.enormous
+            sourceSize.height: Kirigami.Units.iconSizes.enormous
+            Layout.preferredWidth: Kirigami.Units.iconSizes.enormous
+            Layout.preferredHeight: Kirigami.Units.iconSizes.enormous
+            fillMode: Image.PreserveAspectFit
         }
 
         Kirigami.Heading {
@@ -44,7 +47,9 @@ Kirigami.Page {
         QQC2.Button {
             Layout.alignment: Qt.AlignHCenter
             text: qsTr("AtomGit Website")
-            icon.name: "internet-web-browser"
+            icon.source: "qrc:/icons/atomgit.png"
+            icon.width: Kirigami.Units.iconSizes.smallMedium
+            icon.height: Kirigami.Units.iconSizes.smallMedium
             onClicked: agCli.browse("https://atomgit.com")
         }
 

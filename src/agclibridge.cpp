@@ -236,9 +236,13 @@ void AgCliBridge::listReleases(const QString &repo)
     enqueue(Op::Releases, {QStringLiteral("release"), QStringLiteral("list"), repo, QStringLiteral("--json")});
 }
 
-void AgCliBridge::listNotifications()
+void AgCliBridge::listNotifications(const QString &ownerRepo)
 {
-    enqueue(Op::Notifications, {QStringLiteral("notification"), QStringLiteral("list"), QStringLiteral("--json")});
+    // The CLI requires an explicit owner/repo (it only falls back to the
+    // current directory's git repository, which the desktop app cannot rely
+    // on), so the caller always supplies one.
+    enqueue(Op::Notifications, {QStringLiteral("notification"), QStringLiteral("list"),
+                                ownerRepo, QStringLiteral("--json")});
 }
 
 void AgCliBridge::listRepoContents(const QString &repo, const QString &path, const QString &ref)

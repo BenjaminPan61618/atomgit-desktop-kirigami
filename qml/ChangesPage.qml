@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 
 Kirigami.Page {
     id: page
@@ -12,6 +12,7 @@ Kirigami.Page {
     property string currentDiffPath: ""
     property string errorText: ""
     property bool filesCollapsed: false
+    property int unmergedCount: 0
 
     function checkedPaths() {
         var out = []
@@ -43,14 +44,18 @@ Kirigami.Page {
         target: git
         function onStatusReady(files) {
             fileModel.clear()
+            var unmerged = 0
             for (var i = 0; i < files.length; i++) {
                 var f = files[i]
+                if (f.x === "U" || f.y === "U")
+                    unmerged++
                 fileModel.append({
                     "path": f.path, "x": f.x, "y": f.y,
                     "untracked": f.untracked, "staged": f.staged,
                     "checked": true
                 })
             }
+            page.unmergedCount = unmerged
             page.errorText = ""
             if (files.length > 0) {
                 page.currentDiffPath = files[0].path
@@ -156,6 +161,14 @@ Kirigami.Page {
             visible: page.errorText.length > 0
             type: Kirigami.MessageType.Error
             text: page.errorText
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.unmergedCount > 0
+            type: Kirigami.MessageType.Warning
+            text: qsTr("%1 file(s) have unresolved merge conflicts. Resolve them, then commit.")
+                  .arg(page.unmergedCount)
         }
 
         RowLayout {

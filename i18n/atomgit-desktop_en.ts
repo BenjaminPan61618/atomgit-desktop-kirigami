@@ -113,6 +113,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 file(s) have unresolved merge conflicts. Resolve them, then commit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>(no changes to display)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -270,6 +274,34 @@
         <source>git add failed</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>git operation failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Authentication failed. Run `ag-cli auth login`, then make sure git can use your credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull failed: uncommitted changes would be overwritten. Commit or stash them first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull failed: local and remote branches have diverged. Push or reset your local commits first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push rejected: the remote has new commits. Pull first, then push again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge conflict detected. Resolve the conflicted files, then commit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network error. Check your connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ListTab</name>
@@ -289,11 +321,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Notifications — %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No notifications.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a repository first, then check its notifications here.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -431,6 +471,10 @@
     <name>SetupPage</name>
     <message>
         <source>Setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download ag-cli</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

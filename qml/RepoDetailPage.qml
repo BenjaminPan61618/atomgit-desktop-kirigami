@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 import "Format.js" as Fmt
 
 Kirigami.Page {
@@ -225,8 +225,10 @@ Kirigami.Page {
     }
 
     Component.onCompleted: {
-        if (page.repo && page.repo.fullName)
+        if (page.repo && page.repo.fullName) {
             agCli.viewRepo(page.repo.fullName)
+            applicationWindow().lastRepoFullName = page.repo.fullName
+        }
         page.loadCurrentTab()
     }
 }

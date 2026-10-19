@@ -12,5 +12,7 @@
         <file>AccountPage.qml</file>
         <file>AboutPage.qml</file>
         <file>Format.js</file>
+        <file alias="icons/ag-desktop-kirigami.png">../ag-desktop-kirigami.png</file>
+        <file alias="icons/atomgit.png">../atomgit.png</file>
     </qresource>
 </RCC>

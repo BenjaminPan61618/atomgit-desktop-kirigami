@@ -89,6 +89,49 @@ QString GitBridge::tailMessage(const QString &text) const
     return lines.isEmpty() ? QString() : lines.last().trimmed();
 }
 
+// Map common git failure modes to actionable, translated messages. The raw
+// git output is English and often several lines; the passive notification
+// needs the category (auth / dirty worktree / rejected / network) first.
+QString GitBridge::friendlyError(const QString &err) const
+{
+    const QString low = err.toLower();
+    if (low.contains(QStringLiteral("could not read username"))
+        || low.contains(QStringLiteral("could not read password"))
+        || low.contains(QStringLiteral("authentication failed"))
+        || low.contains(QStringLiteral("terminal prompts disabled"))
+        || low.contains(QStringLiteral("permission denied (publickey"))
+        || low.contains(QStringLiteral("403")) || low.contains(QStringLiteral("401")))
+        return tr("Authentication failed. Run `ag-cli auth login`, then make sure git can use your credentials.");
+    if (low.contains(QStringLiteral("would be overwritten by merge"))
+        || low.contains(QStringLiteral("please commit or stash")))
+        return tr("Pull failed: uncommitted changes would be overwritten. Commit or stash them first.");
+    if (low.contains(QStringLiteral("not possible to fast-forward"))
+        || low.contains(QStringLiteral("divergent branches")))
+        return tr("Pull failed: local and remote branches have diverged. Push or reset your local commits first.");
+    if (low.contains(QStringLiteral("failed to push some refs"))
+        || low.contains(QStringLiteral("[rejected]"))
+        || low.contains(QStringLiteral("fetch first")))
+        return tr("Push rejected: the remote has new commits. Pull first, then push again.");
+    if (low.contains(QStringLiteral("conflict")) || low.contains(QStringLiteral("automatic merge failed")))
+        return tr("Merge conflict detected. Resolve the conflicted files, then commit.");
+    if (low.contains(QStringLiteral("could not resolve host"))
+        || low.contains(QStringLiteral("failed to connect"))
+        || low.contains(QStringLiteral("connection refused"))
+        || low.contains(QStringLiteral("timed out"))
+        || low.contains(QStringLiteral("unable to access")))
+        return tr("Network error. Check your connection and try again.");
+    return QString();
+}
+
+QString GitBridge::errorMessage(const QString &err) const
+{
+    const QString friendly = friendlyError(err);
+    if (!friendly.isEmpty())
+        return friendly;
+    const QString tail = tailMessage(err);
+    return tail.isEmpty() ? tr("git operation failed") : tail;
+}
+
 void GitBridge::refresh()
 {
     enqueue({Kind::Status,
@@ -179,13 +222,13 @@ void GitBridge::onFinished(int exitCode, QProcess::ExitStatus status)
                     ++it;
             }
             emit opFinished(QStringLiteral("commit"), false,
-                            tailMessage(err).isEmpty() ? tr("git add failed") : tailMessage(err));
+                            crashed ? tr("git add failed") : errorMessage(err));
         }
         break;
     case Kind::Commit: {
         const bool ok = !crashed && exitCode == 0;
         emit opFinished(QStringLiteral("commit"), ok,
-                        ok ? tailMessage(out) : tailMessage(err));
+                        ok ? tailMessage(out) : errorMessage(err));
         if (ok)
             refresh();
         break;
@@ -193,16 +236,17 @@ void GitBridge::onFinished(int exitCode, QProcess::ExitStatus status)
     case Kind::Pull: {
         const bool ok = !crashed && exitCode == 0;
         emit opFinished(QStringLiteral("pull"), ok,
-                        ok ? tailMessage(out + err) : tailMessage(err));
+                        ok ? tailMessage(out + err) : errorMessage(err));
         refresh();
         break;
     }
     case Kind::Push: {
         const bool ok = !crashed && exitCode == 0;
         emit opFinished(QStringLiteral("push"), ok,
-                        ok ? tailMessage(out + err) : tailMessage(err));
-        if (ok)
-            refresh();
+                        ok ? tailMessage(out + err) : errorMessage(err));
+        // Refresh on failure too: e.g. a rejected push may mean the remote
+        // state changed relative to what the UI shows.
+        refresh();
         break;
     }
     }

@@ -113,6 +113,10 @@
         <translation>更改 — %1</translation>
     </message>
     <message>
+        <source>%1 file(s) have unresolved merge conflicts. Resolve them, then commit.</source>
+        <translation>%1 个文件存在未解决的合并冲突。解决后请提交。</translation>
+    </message>
+    <message>
         <source>(no changes to display)</source>
         <translation>（没有可显示的改动）</translation>
     </message>
@@ -271,6 +275,34 @@
         <source>git add failed</source>
         <translation>git add 失败</translation>
     </message>
+    <message>
+        <source>git operation failed</source>
+        <translation>git 操作失败</translation>
+    </message>
+    <message>
+        <source>Authentication failed. Run `ag-cli auth login`, then make sure git can use your credentials.</source>
+        <translation>认证失败。请先运行 `ag-cli auth login`，并确保 git 能使用您的凭据。</translation>
+    </message>
+    <message>
+        <source>Pull failed: uncommitted changes would be overwritten. Commit or stash them first.</source>
+        <translation>拉取失败：未提交的本地更改会被覆盖。请先提交或暂存（stash）。</translation>
+    </message>
+    <message>
+        <source>Pull failed: local and remote branches have diverged. Push or reset your local commits first.</source>
+        <translation>拉取失败：本地与远端分支已分叉。请先推送或重置本地提交。</translation>
+    </message>
+    <message>
+        <source>Push rejected: the remote has new commits. Pull first, then push again.</source>
+        <translation>推送被拒绝：远端有新提交。请先拉取，再重新推送。</translation>
+    </message>
+    <message>
+        <source>Merge conflict detected. Resolve the conflicted files, then commit.</source>
+        <translation>检测到合并冲突。请解决冲突文件后提交。</translation>
+    </message>
+    <message>
+        <source>Network error. Check your connection and try again.</source>
+        <translation>网络错误。请检查网络连接后重试。</translation>
+    </message>
 </context>
 <context>
     <name>ListTab</name>
@@ -290,12 +322,20 @@
         <translation>通知</translation>
     </message>
     <message>
+        <source>Notifications — %1</source>
+        <translation>通知 — %1</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
         <source>No notifications.</source>
         <translation>没有通知。</translation>
+    </message>
+    <message>
+        <source>Open a repository first, then check its notifications here.</source>
+        <translation>请先打开一个仓库，再在这里查看它的通知。</translation>
     </message>
 </context>
 <context>
@@ -433,6 +473,10 @@
     <message>
         <source>Setup</source>
         <translation>初始化设置</translation>
+    </message>
+    <message>
+        <source>Download ag-cli</source>
+        <translation>下载 ag-cli</translation>
     </message>
     <message>
         <source>ag-cli not found</source>

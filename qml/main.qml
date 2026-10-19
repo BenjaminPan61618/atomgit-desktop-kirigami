@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
-import org.kde.kirigami 2.20 as Kirigami
+import org.kde.kirigami 2.15 as Kirigami
 
 Kirigami.ApplicationWindow {
     id: root
@@ -13,10 +13,13 @@ Kirigami.ApplicationWindow {
     minimumHeight: 400
 
     property bool setupShown: false
+    // Most recently opened repository (owner/repo); used by pages that need
+    // repo context even when opened from the global drawer, e.g. notifications.
+    property string lastRepoFullName: ""
 
     globalDrawer: Kirigami.GlobalDrawer {
         title: "AtomGit Desktop"
-        titleIcon: "applications-development"
+        titleIcon: "qrc:/icons/ag-desktop-kirigami.png"
         actions: [
             Kirigami.Action {
                 text: qsTr("Repositories")

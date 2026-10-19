@@ -59,6 +59,8 @@ private:
     void setBusy(bool busy);
     void parseStatus(const QString &out);
     QString tailMessage(const QString &text) const;
+    QString friendlyError(const QString &err) const;
+    QString errorMessage(const QString &err) const;
 
     QString m_repoPath;
     QString m_branch;

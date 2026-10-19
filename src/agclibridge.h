@@ -52,7 +52,7 @@ public:
     Q_INVOKABLE void listBranches(const QString &repo);
     Q_INVOKABLE void listCommits(const QString &repo);
     Q_INVOKABLE void listReleases(const QString &repo);
-    Q_INVOKABLE void listNotifications();
+    Q_INVOKABLE void listNotifications(const QString &ownerRepo);
     Q_INVOKABLE void listRepoContents(const QString &repo, const QString &path, const QString &ref);
     Q_INVOKABLE void readRepoFile(const QString &repo, const QString &path, const QString &ref);
     // Cap displayed image widths inside a rich-text preview document.
