@@ -117,12 +117,22 @@ QString GitBridge::tailMessage(const QString &text) const
 QString GitBridge::friendlyError(const QString &err) const
 {
     const QString low = err.toLower();
+    // The server accepted who we are but refuses the write ("You are not
+    // allowed to push code to this project"). This is a permission problem,
+    // not a login problem, so it must not send the user off to `auth login`.
+    if (low.contains(QStringLiteral("not allowed to push"))
+        || low.contains(QStringLiteral("you are not allowed"))
+        || low.contains(QStringLiteral("not permitted"))
+        || low.contains(QStringLiteral("no permission"))
+        || low.contains(QStringLiteral("does not have permission"))
+        || low.contains(QStringLiteral("forbidden")))
+        return tr("Push denied: your account does not have write access to this repository. Request access from the maintainers, or push to your own fork.");
     if (low.contains(QStringLiteral("could not read username"))
         || low.contains(QStringLiteral("could not read password"))
         || low.contains(QStringLiteral("authentication failed"))
         || low.contains(QStringLiteral("terminal prompts disabled"))
         || low.contains(QStringLiteral("permission denied (publickey"))
-        || low.contains(QStringLiteral("403")) || low.contains(QStringLiteral("401")))
+        || low.contains(QStringLiteral("401")))
         return tr("Authentication failed. Run `ag-cli auth login`, then make sure git can use your credentials.");
     if (low.contains(QStringLiteral("would be overwritten by merge"))
         || low.contains(QStringLiteral("please commit or stash")))
@@ -136,6 +146,14 @@ QString GitBridge::friendlyError(const QString &err) const
         return tr("Push rejected: the remote has new commits. Pull first, then push again.");
     if (low.contains(QStringLiteral("conflict")) || low.contains(QStringLiteral("automatic merge failed")))
         return tr("Merge conflict detected. Resolve the conflicted files, then commit.");
+    // A bare HTTP 403 (or a plain "permission denied"/"access denied") is the
+    // host refusing a request it understood, i.e. a permission problem. It
+    // must be checked before the network block: the raw text also contains
+    // "unable to access '…'", which would otherwise be reported as network.
+    if (low.contains(QStringLiteral("403"))
+        || low.contains(QStringLiteral("access denied"))
+        || low.contains(QStringLiteral("permission denied")))
+        return tr("Push denied: your account does not have write access to this repository. Request access from the maintainers, or push to your own fork.");
     if (low.contains(QStringLiteral("could not resolve host"))
         || low.contains(QStringLiteral("failed to connect"))
         || low.contains(QStringLiteral("connection refused"))

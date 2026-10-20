@@ -350,6 +350,10 @@
         <source>Network error. Check your connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Push denied: your account does not have write access to this repository. Request access from the maintainers, or push to your own fork.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ListTab</name>

@@ -332,6 +332,10 @@
         <translation>认证失败。请先运行 `ag-cli auth login`，并确保 git 能使用您的凭据。</translation>
     </message>
     <message>
+        <source>Push denied: your account does not have write access to this repository. Request access from the maintainers, or push to your own fork.</source>
+        <translation>推送被拒绝：当前账号没有该仓库的写入权限。请向仓库维护者申请权限，或推送到您自己的 Fork。</translation>
+    </message>
+    <message>
         <source>Pull failed: uncommitted changes would be overwritten. Commit or stash them first.</source>
         <translation>拉取失败：未提交的本地更改会被覆盖。请先提交或暂存（stash）。</translation>
     </message>
