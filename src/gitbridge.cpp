@@ -1,5 +1,7 @@
 #include "gitbridge.h"
 
+#include "netenv.h"
+
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -90,6 +92,9 @@ void GitBridge::startNext()
     const QStringList envKeys = m_current.extraEnv.keys();
     for (const QString &key : envKeys)
         env.insert(key, m_current.extraEnv.value(key));
+    // Proxied networks: git reads http_proxy/https_proxy/no_proxy from the
+    // environment, so the configured proxy is injected per invocation.
+    NetEnv::applyProxy(env);
     m_proc->setProcessEnvironment(env);
 
     connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),

@@ -21,7 +21,12 @@ set(QML_SOURCES
     qml/NotificationsPage.qml
     qml/CloneDialog.qml
     qml/ChangesPage.qml
-    qml/AccountPage.qml
+    qml/SettingsPage.qml
+    qml/AppearanceSettingsPage.qml
+    qml/ProxySettingsPage.qml
+    qml/NetworkSettingsPage.qml
+    qml/CloneSettingsPage.qml
+    qml/LanguageSettingsPage.qml
     qml/AboutPage.qml
     qml/Format.js)
 
@@ -30,7 +35,11 @@ set(CXX_SOURCES
     src/agclibridge.cpp
     src/agclibridge.h
     src/gitbridge.cpp
-    src/gitbridge.h)
+    src/gitbridge.h
+    src/netenv.cpp
+    src/netenv.h
+    src/settingsbridge.cpp
+    src/settingsbridge.h)
 
 # Translations: run lupdate to refresh .ts from sources, then lrelease to .qm.
 set(TS_FILES

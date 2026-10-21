@@ -38,11 +38,11 @@ Kirigami.ApplicationWindow {
                 }
             },
             Kirigami.Action {
-                text: qsTr("Account")
-                icon.name: "user-identity"
+                text: qsTr("Settings")
+                icon.name: "settings-configure"
                 onTriggered: {
                     pageStack.clear()
-                    pageStack.push(Qt.resolvedUrl("AccountPage.qml"))
+                    pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
                 }
             },
             Kirigami.Action {

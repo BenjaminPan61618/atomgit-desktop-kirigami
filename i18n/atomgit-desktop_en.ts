@@ -45,29 +45,6 @@
     </message>
 </context>
 <context>
-    <name>AccountPage</name>
-    <message>
-        <source>Account</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Unknown account</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Recheck</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Sign Out</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>AgCliBridge</name>
     <message>
         <source>The selected file is not an executable ag-cli.</source>
@@ -103,6 +80,33 @@
     </message>
     <message>
         <source>No token provided.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceSettingsPage</name>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color scheme:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follow the system theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applied immediately and remembered for the next start. The system theme option keeps following the desktop.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -257,6 +261,41 @@
     </message>
 </context>
 <context>
+    <name>CloneSettingsPage</name>
+    <message>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default directory:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>~/git (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-filled as the target directory of new clones. Leave the field empty to keep ~/git.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone settings saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose clone directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CodeTab</name>
     <message>
         <source>README</source>
@@ -356,6 +395,33 @@
     </message>
 </context>
 <context>
+    <name>LanguageSettingsPage</name>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follow the system language (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simplified Chinese</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The interface switches immediately and the choice is remembered for the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ListTab</name>
     <message>
         <source>Nothing here yet.</source>
@@ -363,6 +429,53 @@
     </message>
     <message>
         <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworkSettingsPage</name>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Git transfer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTTPS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SSH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applies to repositories cloned from now on. Existing clones keep the remote they were cloned with.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network settings saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connectivity test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs a read-only check of the local configuration, the API and the network path. No data is modified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not tested yet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -386,6 +499,77 @@
     </message>
     <message>
         <source>Open a repository first, then check its notifications here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProxySettingsPage</name>
+    <message>
+        <source>Network Proxy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proxy:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follow the system settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do not use a proxy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the proxy below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proxy host:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>proxy.example.com</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proxy port:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Authentication:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The proxy requires a user name and password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bypass proxy for:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>localhost,127.0.0.1,.internal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The proxy applies to the API requests made by ag-cli and to clone and push operations performed through git.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proxy settings saved.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -536,6 +720,120 @@
     </message>
 </context>
 <context>
+    <name>SettingsBridge</name>
+    <message>
+        <source>Unknown proxy mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a proxy host name or address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The proxy port must be between 1 and 65535.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the proxy user name, or turn off proxy authentication.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown transfer protocol.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ag-cli was not found. Install it and make sure it is on your PATH.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The connectivity test produced no result (exit code %1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ag-cli could not be started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter an absolute directory path.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The directory could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The directory is not writable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown appearance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network Proxy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used for API requests and for Git clone and push.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Git transfer protocol and a read-only connectivity test.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interface language, applied immediately.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default directory offered when cloning a repository.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light, dark or the theme of the desktop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SetupPage</name>
     <message>
         <source>Setup</source>
@@ -625,7 +923,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Account</source>
+        <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

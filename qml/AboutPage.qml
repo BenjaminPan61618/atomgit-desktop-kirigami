@@ -68,15 +68,13 @@ Kirigami.Page {
             rowSpacing: Kirigami.Units.smallSpacing
 
             QQC2.Label {
-                visible: agCli.available
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                text: qsTr("CLI version:")
+                text: qsTr("Qt version:")
                 opacity: 0.6
             }
             QQC2.Label {
-                visible: agCli.available
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 28
-                text: agCli.version
+                text: qtVersion
                 elide: Text.ElideRight
             }
 
@@ -105,13 +103,15 @@ Kirigami.Page {
             }
 
             QQC2.Label {
+                visible: agCli.available
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                text: qsTr("Qt version:")
+                text: qsTr("CLI version:")
                 opacity: 0.6
             }
             QQC2.Label {
+                visible: agCli.available
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 28
-                text: qtVersion
+                text: agCli.version
                 elide: Text.ElideRight
             }
 

@@ -1,5 +1,7 @@
 #include "agclibridge.h"
 
+#include "netenv.h"
+
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
@@ -326,10 +328,21 @@ void AgCliBridge::capImageWidth(QVariant docVar, qreal maxWidth, QUrl matchUrl, 
 
 void AgCliBridge::cloneRepo(const QString &repo, const QString &directory)
 {
-    QStringList args{QStringLiteral("repo"), QStringLiteral("clone"), repo};
+    const QString trimmed = repo.trimmed();
+    QString argument = trimmed;
+    // The owner/repo shorthand is expanded by ag-cli to an https URL. For the
+    // SSH transfer mode the explicit scp-style remote is passed instead;
+    // fully qualified URLs are left alone.
+    if (NetEnv::gitProtocol() == QLatin1String("ssh") && trimmed.contains(QLatin1Char('/'))
+        && !trimmed.contains(QStringLiteral("://")) && !trimmed.startsWith(QLatin1String("git@"))) {
+        argument = QStringLiteral("git@atomgit.com:") + trimmed + QStringLiteral(".git");
+    }
+    QStringList args{QStringLiteral("repo"), QStringLiteral("clone"), argument};
     if (!directory.isEmpty())
         args << directory;
-    enqueue(Op::Clone, args);
+    // The clone argument may be an SSH URL, so the repository identity is kept
+    // separately: it is the key the local path is remembered under.
+    enqueue(Op::Clone, args, trimmed);
 }
 
 void AgCliBridge::browse(const QString &url)
@@ -344,9 +357,13 @@ void AgCliBridge::copyToClipboard(const QString &text)
 
 QString AgCliBridge::defaultCloneDir(const QString &repoFullName) const
 {
-    QString name = repoFullName.section(QLatin1Char('/'), -1);
-    return QStandardPaths::writableLocation(QStandardPaths::HomeLocation)
-           + QStringLiteral("/git/") + name;
+    const QString name = repoFullName.section(QLatin1Char('/'), -1);
+    // The clone directory is a user preference; ~/git stays the fallback.
+    QString base = QSettings().value(QStringLiteral("clone/baseDirectory")).toString().trimmed();
+    if (base.isEmpty())
+        base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation)
+               + QStringLiteral("/git");
+    return QDir(base).filePath(name);
 }
 
 QString AgCliBridge::localPathFor(const QString &repoFullName) const
@@ -407,6 +424,12 @@ void AgCliBridge::startNext()
                     onJobFinished(proc, exitCode);
                 });
 
+        // Proxy settings apply to every invocation: ag-cli re-reads them from
+        // its environment, so a change takes effect on the next command.
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        NetEnv::applyProxy(env);
+        proc->setProcessEnvironment(env);
+
         proc->start(m_customPath.isEmpty() ? QStringLiteral("ag-cli") : m_customPath, job.args);
         if (!job.stdinData.isEmpty()) {
             proc->write(job.stdinData.toUtf8());
@@ -436,8 +459,11 @@ void AgCliBridge::onJobFinished(QProcess *proc, int exitCode)
         if (exitCode == 0) {
             const QStringList args = proc->arguments();
             // ag-cli repo clone <repo> [<dir>]
-            if (args.size() >= 4)
-                rememberLocalPath(args.value(2), args.value(3));
+            if (args.size() >= 4) {
+                const QString repoFullName = proc->property("context").toString();
+                rememberLocalPath(repoFullName.isEmpty() ? args.value(2) : repoFullName,
+                                  args.value(3));
+            }
             emit cloneFinished(true, QString());
         } else {
             emit cloneFinished(false, stderrSummary(err, exitCode));

@@ -9,10 +9,17 @@
         <file>NotificationsPage.qml</file>
         <file>CloneDialog.qml</file>
         <file>ChangesPage.qml</file>
-        <file>AccountPage.qml</file>
+        <file>SettingsPage.qml</file>
+        <file>AppearanceSettingsPage.qml</file>
+        <file>ProxySettingsPage.qml</file>
+        <file>NetworkSettingsPage.qml</file>
+        <file>CloneSettingsPage.qml</file>
+        <file>LanguageSettingsPage.qml</file>
         <file>AboutPage.qml</file>
         <file>Format.js</file>
         <file alias="icons/ag-desktop-kirigami.png">../ag-desktop-kirigami.png</file>
         <file alias="icons/atomgit.png">../atomgit.png</file>
+        <file alias="resources/BreezeDark.colors">../resources/BreezeDark.colors</file>
+        <file alias="resources/BreezeLight.colors">../resources/BreezeLight.colors</file>
     </qresource>
 </RCC>

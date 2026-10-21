@@ -45,29 +45,6 @@
     </message>
 </context>
 <context>
-    <name>AccountPage</name>
-    <message>
-        <source>Account</source>
-        <translation>账户</translation>
-    </message>
-    <message>
-        <source>Unknown account</source>
-        <translation>未知账户</translation>
-    </message>
-    <message>
-        <source>Recheck</source>
-        <translation>重新检查</translation>
-    </message>
-    <message>
-        <source>Sign Out</source>
-        <translation>退出登录</translation>
-    </message>
-    <message>
-        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
-        <translation>移除 %1 本地保存的凭据？之后可以随时重新登录。</translation>
-    </message>
-</context>
-<context>
     <name>AgCliBridge</name>
     <message>
         <source>ag-cli was not found. Install it and make sure it is on your PATH.</source>
@@ -104,6 +81,33 @@
     <message>
         <source>No token provided.</source>
         <translation>未提供令牌。</translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceSettingsPage</name>
+    <message>
+        <source>Appearance</source>
+        <translation>外观</translation>
+    </message>
+    <message>
+        <source>Color scheme:</source>
+        <translation>配色方案：</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>浅色</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>深色</translation>
+    </message>
+    <message>
+        <source>Follow the system theme</source>
+        <translation>跟随系统主题</translation>
+    </message>
+    <message>
+        <source>Applied immediately and remembered for the next start. The system theme option keeps following the desktop.</source>
+        <translation>立即生效，并在下次启动时保持。选择跟随系统主题时会持续跟随桌面变化。</translation>
     </message>
 </context>
 <context>
@@ -257,6 +261,41 @@
     </message>
 </context>
 <context>
+    <name>CloneSettingsPage</name>
+    <message>
+        <source>Clone</source>
+        <translation>克隆</translation>
+    </message>
+    <message>
+        <source>Default directory:</source>
+        <translation>默认目录：</translation>
+    </message>
+    <message>
+        <source>~/git (default)</source>
+        <translation>~/git（默认）</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Pre-filled as the target directory of new clones. Leave the field empty to keep ~/git.</source>
+        <translation>新建克隆时作为目标目录的默认值；留空则继续使用 ~/git。</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Clone settings saved.</source>
+        <translation>克隆设置已保存。</translation>
+    </message>
+    <message>
+        <source>Choose clone directory</source>
+        <translation>选择克隆目录</translation>
+    </message>
+</context>
+<context>
     <name>CodeTab</name>
     <message>
         <source>README</source>
@@ -357,6 +396,33 @@
     </message>
 </context>
 <context>
+    <name>LanguageSettingsPage</name>
+    <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>语言：</translation>
+    </message>
+    <message>
+        <source>Follow the system language (%1)</source>
+        <translation>跟随系统语言（%1）</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>英语</translation>
+    </message>
+    <message>
+        <source>Simplified Chinese</source>
+        <translation>简体中文</translation>
+    </message>
+    <message>
+        <source>The interface switches immediately and the choice is remembered for the next start.</source>
+        <translation>界面会立即切换，选择会被记住并在下次启动时生效。</translation>
+    </message>
+</context>
+<context>
     <name>ListTab</name>
     <message>
         <source>Nothing here yet.</source>
@@ -365,6 +431,53 @@
     <message>
         <source>Refresh</source>
         <translation>刷新</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkSettingsPage</name>
+    <message>
+        <source>Network</source>
+        <translation>网络</translation>
+    </message>
+    <message>
+        <source>Git transfer:</source>
+        <translation>Git 传输方式：</translation>
+    </message>
+    <message>
+        <source>HTTPS</source>
+        <translation>HTTPS</translation>
+    </message>
+    <message>
+        <source>SSH</source>
+        <translation>SSH</translation>
+    </message>
+    <message>
+        <source>Applies to repositories cloned from now on. Existing clones keep the remote they were cloned with.</source>
+        <translation>仅对之后克隆的仓库生效；已有克隆仍沿用原来的远端地址。</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Network settings saved.</source>
+        <translation>网络设置已保存。</translation>
+    </message>
+    <message>
+        <source>Connectivity test</source>
+        <translation>连通性测试</translation>
+    </message>
+    <message>
+        <source>Test now</source>
+        <translation>立即测试</translation>
+    </message>
+    <message>
+        <source>Runs a read-only check of the local configuration, the API and the network path. No data is modified.</source>
+        <translation>执行只读检查，涉及本地配置、API 与网络链路，不会修改任何数据。</translation>
+    </message>
+    <message>
+        <source>Not tested yet.</source>
+        <translation>尚未测试。</translation>
     </message>
 </context>
 <context>
@@ -388,6 +501,77 @@
     <message>
         <source>Open a repository first, then check its notifications here.</source>
         <translation>请先打开一个仓库，再在这里查看它的通知。</translation>
+    </message>
+</context>
+<context>
+    <name>ProxySettingsPage</name>
+    <message>
+        <source>Network Proxy</source>
+        <translation>网络代理</translation>
+    </message>
+    <message>
+        <source>Proxy:</source>
+        <translation>代理：</translation>
+    </message>
+    <message>
+        <source>Follow the system settings</source>
+        <translation>跟随系统设置</translation>
+    </message>
+    <message>
+        <source>Do not use a proxy</source>
+        <translation>不使用代理</translation>
+    </message>
+    <message>
+        <source>Use the proxy below</source>
+        <translation>使用下方的代理</translation>
+    </message>
+    <message>
+        <source>Proxy host:</source>
+        <translation>代理主机：</translation>
+    </message>
+    <message>
+        <source>proxy.example.com</source>
+        <translation>proxy.example.com</translation>
+    </message>
+    <message>
+        <source>Proxy port:</source>
+        <translation>代理端口：</translation>
+    </message>
+    <message>
+        <source>Authentication:</source>
+        <translation>身份认证：</translation>
+    </message>
+    <message>
+        <source>The proxy requires a user name and password</source>
+        <translation>该代理需要用户名和密码</translation>
+    </message>
+    <message>
+        <source>User name:</source>
+        <translation>用户名：</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>密码：</translation>
+    </message>
+    <message>
+        <source>Bypass proxy for:</source>
+        <translation>代理例外：</translation>
+    </message>
+    <message>
+        <source>localhost,127.0.0.1,.internal</source>
+        <translation>localhost,127.0.0.1,.internal</translation>
+    </message>
+    <message>
+        <source>The proxy applies to the API requests made by ag-cli and to clone and push operations performed through git.</source>
+        <translation>代理作用于 ag-cli 发起的 API 请求，以及通过 git 执行的克隆与推送。</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Proxy settings saved.</source>
+        <translation>代理设置已保存。</translation>
     </message>
 </context>
 <context>
@@ -537,6 +721,120 @@
     </message>
 </context>
 <context>
+    <name>SettingsBridge</name>
+    <message>
+        <source>Unknown proxy mode.</source>
+        <translation>未知的代理模式。</translation>
+    </message>
+    <message>
+        <source>Enter a proxy host name or address.</source>
+        <translation>请填写代理主机名或地址。</translation>
+    </message>
+    <message>
+        <source>The proxy port must be between 1 and 65535.</source>
+        <translation>代理端口必须在 1 到 65535 之间。</translation>
+    </message>
+    <message>
+        <source>Enter the proxy user name, or turn off proxy authentication.</source>
+        <translation>请填写代理用户名，或关闭代理身份认证。</translation>
+    </message>
+    <message>
+        <source>Unknown transfer protocol.</source>
+        <translation>未知的传输方式。</translation>
+    </message>
+    <message>
+        <source>ag-cli was not found. Install it and make sure it is on your PATH.</source>
+        <translation>未找到 ag-cli，请安装并确保它在 PATH 中。</translation>
+    </message>
+    <message>
+        <source>The connectivity test produced no result (exit code %1).</source>
+        <translation>连通性测试未返回结果（退出码 %1）。</translation>
+    </message>
+    <message>
+        <source>ag-cli could not be started.</source>
+        <translation>无法启动 ag-cli。</translation>
+    </message>
+    <message>
+        <source>Enter an absolute directory path.</source>
+        <translation>请输入绝对目录路径。</translation>
+    </message>
+    <message>
+        <source>The directory could not be created.</source>
+        <translation>无法创建该目录。</translation>
+    </message>
+    <message>
+        <source>The directory is not writable.</source>
+        <translation>该目录不可写。</translation>
+    </message>
+    <message>
+        <source>Unknown appearance.</source>
+        <translation>未知的外观设置。</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation>未知账户</translation>
+    </message>
+    <message>
+        <source>Recheck</source>
+        <translation>重新检查</translation>
+    </message>
+    <message>
+        <source>Sign Out</source>
+        <translation>退出登录</translation>
+    </message>
+    <message>
+        <source>Network Proxy</source>
+        <translation>网络代理</translation>
+    </message>
+    <message>
+        <source>Used for API requests and for Git clone and push.</source>
+        <translation>用于 API 请求以及 Git 克隆与推送。</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>网络</translation>
+    </message>
+    <message>
+        <source>Git transfer protocol and a read-only connectivity test.</source>
+        <translation>Git 传输方式与只读连通性测试。</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>Interface language, applied immediately.</source>
+        <translation>界面语言，切换后立即生效。</translation>
+    </message>
+    <message>
+        <source>Remove the locally stored credentials for %1? You can log in again at any time.</source>
+        <translation>移除 %1 本地保存的凭据？之后可以随时重新登录。</translation>
+    </message>
+    <message>
+        <source>Clone</source>
+        <translation>克隆</translation>
+    </message>
+    <message>
+        <source>Default directory offered when cloning a repository.</source>
+        <translation>克隆仓库时默认填入的目标目录。</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>外观</translation>
+    </message>
+    <message>
+        <source>Light, dark or the theme of the desktop.</source>
+        <translation>浅色、深色，或跟随桌面主题。</translation>
+    </message>
+</context>
+<context>
     <name>SetupPage</name>
     <message>
         <source>Setup</source>
@@ -626,8 +924,8 @@
         <translation>关于</translation>
     </message>
     <message>
-        <source>Account</source>
-        <translation>账户</translation>
+        <source>Settings</source>
+        <translation>设置</translation>
     </message>
 </context>
 </TS>
