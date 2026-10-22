@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(atomgit-desktop VERSION 0.1.4 LANGUAGES CXX)
+project(atomgit-desktop VERSION 0.1.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,7 +39,9 @@ set(CXX_SOURCES
     src/netenv.cpp
     src/netenv.h
     src/settingsbridge.cpp
-    src/settingsbridge.h)
+    src/settingsbridge.h
+    src/syntaxhighlighter.cpp
+    src/syntaxhighlighter.h)
 
 # Translations: run lupdate to refresh .ts from sources, then lrelease to .qm.
 set(TS_FILES

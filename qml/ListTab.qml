@@ -109,6 +109,9 @@ Item {
 
             delegate: QQC2.ItemDelegate {
                 width: ListView.view.width
+                // The vertical scrollbar overlays the right edge of the list;
+                // reserve room so the trailing state label stays readable.
+                rightPadding: Kirigami.Units.gridUnit * 2
                 property string itemUrl: model.url || root.baseUrl || ""
 
                 contentItem: ColumnLayout {

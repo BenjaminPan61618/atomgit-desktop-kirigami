@@ -4,14 +4,17 @@
 #include <QQmlContext>
 #include <QSysInfo>
 #include <QTranslator>
+#include <QtQml/qqml.h>
 
 #include "agclibridge.h"
 #include "gitbridge.h"
 #include "settingsbridge.h"
+#include "syntaxhighlighter.h"
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    qmlRegisterType<SyntaxHighlighter>("AtomGit", 1, 0, "SyntaxHighlighter");
     QApplication::setApplicationName(QStringLiteral("atomgit-desktop"));
     QApplication::setOrganizationName(QStringLiteral("AtomGit"));
     QApplication::setApplicationVersion(QStringLiteral(ATOMGIT_DESKTOP_VERSION));

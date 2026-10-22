@@ -4,8 +4,10 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -20,11 +22,36 @@
 #include <QTextFrame>
 #include <QTextImageFormat>
 #include <QUrl>
+#include <algorithm>
 #include <functional>
 
 namespace {
 constexpr int kMaxConcurrent = 4;
 constexpr int kDefaultLimit = 100;
+constexpr int kMaxAggregateRepos = 60;
+const QSet<QString> kImageExtensions = {QStringLiteral("png"), QStringLiteral("jpg"),
+                                        QStringLiteral("jpeg"), QStringLiteral("gif"),
+                                        QStringLiteral("webp"), QStringLiteral("bmp")};
+
+// Writes decoded image bytes to the cache directory for QML Image previews,
+// named by content hash so repeat opens of unchanged files skip the write.
+QString cacheImagePreview(const QByteArray &data, const QString &ext)
+{
+    const QString sha = QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex());
+    QDir dir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+             + QStringLiteral("/preview"));
+    if (!dir.mkpath(QStringLiteral(".")))
+        return QString();
+    const QString path = dir.filePath(sha + QLatin1Char('.') + ext);
+    const QFileInfo existing(path);
+    if (existing.isFile() && existing.size() == data.size())
+        return path;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return QString();
+    file.write(data);
+    return path;
+}
 }
 
 AgCliBridge::AgCliBridge(QObject *parent)
@@ -248,6 +275,103 @@ void AgCliBridge::listNotifications(const QString &ownerRepo)
                                 ownerRepo, QStringLiteral("--json")});
 }
 
+void AgCliBridge::listAllNotifications()
+{
+    // Aggregation over own + starred + watching repositories. Bumping the
+    // generation invalidates any stale completions still in flight.
+    ++m_notifAgg.generation;
+    m_notifAgg.active = true;
+    m_notifAgg.repoNames.clear();
+    m_notifAgg.listsDone = 0;
+    m_notifAgg.fanoutPending = 0;
+    m_notifAgg.accumulator.clear();
+
+    const auto makeListJob = [this](Op op, QStringList args) {
+        Job job;
+        job.op = op;
+        job.args = std::move(args);
+        job.aggGen = m_notifAgg.generation;
+        return job;
+    };
+    m_pending.enqueue(makeListJob(Op::Repos, {QStringLiteral("repo"), QStringLiteral("list"),
+                                              QStringLiteral("--limit"), QString::number(kDefaultLimit),
+                                              QStringLiteral("--json")}));
+    m_pending.enqueue(makeListJob(Op::Starred, {QStringLiteral("user"), QStringLiteral("starred"),
+                                                QStringLiteral("--limit"), QString::number(kDefaultLimit),
+                                                QStringLiteral("--json")}));
+    m_pending.enqueue(makeListJob(Op::Watching, {QStringLiteral("user"), QStringLiteral("watching"),
+                                                 QStringLiteral("--limit"), QString::number(kDefaultLimit),
+                                                 QStringLiteral("--json")}));
+    startNext();
+}
+
+void AgCliBridge::aggregateCollectList(const QJsonDocument &doc, int aggGen)
+{
+    if (!m_notifAgg.active || aggGen != m_notifAgg.generation)
+        return;
+    if (doc.isArray()) {
+        const QJsonArray items = doc.array();
+        for (const QJsonValue &value : items) {
+            const QString fullName = value.toObject().value(QStringLiteral("fullName")).toString();
+            if (!fullName.isEmpty())
+                m_notifAgg.repoNames.insert(fullName);
+        }
+    }
+    ++m_notifAgg.listsDone;
+    if (m_notifAgg.listsDone == 3)
+        aggregateStartFanout();
+}
+
+void AgCliBridge::aggregateStartFanout()
+{
+    QStringList names = m_notifAgg.repoNames.values();
+    if (names.size() > kMaxAggregateRepos)
+        names = names.mid(0, kMaxAggregateRepos);
+    m_notifAgg.fanoutPending = names.size();
+    if (names.isEmpty()) {
+        m_notifAgg.active = false;
+        emit notificationsReady(QVariantList());
+        return;
+    }
+    for (const QString &name : names) {
+        Job job;
+        job.op = Op::Notifications;
+        job.args = QStringList{QStringLiteral("notification"), QStringLiteral("list"),
+                               name, QStringLiteral("--json")};
+        job.repo = name;
+        job.aggregate = true;
+        job.aggGen = m_notifAgg.generation;
+        m_pending.enqueue(job);
+    }
+    startNext();
+}
+
+void AgCliBridge::aggregateCollectNotifications(const QJsonDocument &doc, const QString &repo, int aggGen)
+{
+    if (!m_notifAgg.active || aggGen != m_notifAgg.generation)
+        return;
+    if (doc.isArray()) {
+        const QVariantList items = doc.array().toVariantList();
+        for (const QVariant &value : items) {
+            QVariantMap item = value.toMap();
+            item.insert(QStringLiteral("repo"), repo);
+            m_notifAgg.accumulator.append(item);
+        }
+    }
+    if (--m_notifAgg.fanoutPending > 0)
+        return;
+    std::sort(m_notifAgg.accumulator.begin(), m_notifAgg.accumulator.end(),
+              [](const QVariant &a, const QVariant &b) {
+                  return a.toMap().value(QStringLiteral("updatedAt")).toString()
+                         > b.toMap().value(QStringLiteral("updatedAt")).toString();
+              });
+    const QVariantList result = m_notifAgg.accumulator;
+    m_notifAgg.active = false;
+    m_notifAgg.accumulator.clear();
+    m_notifAgg.repoNames.clear();
+    emit notificationsReady(result);
+}
+
 void AgCliBridge::listRepoContents(const QString &repo, const QString &path, const QString &ref)
 {
     const QString dir = path.isEmpty() ? QStringLiteral(".") : path;
@@ -395,6 +519,8 @@ void AgCliBridge::startNext()
         proc->setProperty("op", static_cast<int>(job.op));
         proc->setProperty("context", job.context);
         proc->setProperty("repo", job.repo);
+        proc->setProperty("aggregate", job.aggregate);
+        proc->setProperty("aggGen", job.aggGen);
         m_running.append(proc);
         ++m_active;
         emit busyChanged();
@@ -521,10 +647,26 @@ void AgCliBridge::onJobFinished(QProcess *proc, int exitCode)
             setAuth(false, stderrSummary(err, exitCode));
         }
     } else if (exitCode != 0) {
-        emit errorOccurred(opName(op), stderrSummary(err, exitCode));
+        const int aggGen = proc->property("aggGen").toInt();
+        if (proc->property("aggregate").toBool()) {
+            // Fan-out failures are tolerated: the repo just contributes nothing.
+            aggregateCollectNotifications(QJsonDocument(), proc->property("repo").toString(), aggGen);
+        } else {
+            if (aggGen > 0 && (op == Op::Repos || op == Op::Starred || op == Op::Watching))
+                aggregateCollectList(QJsonDocument(), aggGen);
+            emit errorOccurred(opName(op), stderrSummary(err, exitCode));
+        }
     } else {
         const QJsonDocument doc = QJsonDocument::fromJson(out);
-        dispatch(op, doc, proc->property("repo").toString(), proc->property("context").toString());
+        const int aggGen = proc->property("aggGen").toInt();
+        if (proc->property("aggregate").toBool()) {
+            aggregateCollectNotifications(doc, proc->property("repo").toString(), aggGen);
+        } else {
+            // Aggregated repo-list jobs still emit their normal Ready signals.
+            if (aggGen > 0 && (op == Op::Repos || op == Op::Starred || op == Op::Watching))
+                aggregateCollectList(doc, aggGen);
+            dispatch(op, doc, proc->property("repo").toString(), proc->property("context").toString());
+        }
     }
 
     startNext();
@@ -550,8 +692,16 @@ void AgCliBridge::dispatch(Op op, const QJsonDocument &doc, const QString &repo,
             QByteArray encoded = file.value(QStringLiteral("content")).toString().toUtf8();
             encoded.replace('\n', QByteArray());
             encoded.replace('\r', QByteArray());
-            file.insert(QStringLiteral("text"),
-                        QString::fromUtf8(QByteArray::fromBase64(encoded)));
+            const QByteArray raw = QByteArray::fromBase64(encoded);
+            file.insert(QStringLiteral("text"), QString::fromUtf8(raw));
+            // Images would be corrupted by the UTF-8 decode above, so the raw
+            // bytes are also cached to disk for the QML Image preview.
+            const QString ext = QFileInfo(context).suffix().toLower();
+            if (kImageExtensions.contains(ext)) {
+                const QString localPath = cacheImagePreview(raw, ext);
+                if (!localPath.isEmpty())
+                    file.insert(QStringLiteral("localPath"), localPath);
+            }
         }
         emit fileReady(repo, context, file);
         return;

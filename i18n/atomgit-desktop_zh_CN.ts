@@ -43,6 +43,10 @@
         <source>Operating system:</source>
         <translation>操作系统：</translation>
     </message>
+    <message>
+        <source>Licensed under the &lt;a href=&quot;http://license.coscl.org.cn/MulanPSL2&quot;&gt;Mulan PSL v2&lt;/a&gt;</source>
+        <translation>基于 &lt;a href=&quot;http://license.coscl.org.cn/MulanPSL2&quot;&gt;木兰 PSL v2&lt;/a&gt; 协议许可</translation>
+    </message>
 </context>
 <context>
     <name>AgCliBridge</name>
@@ -341,6 +345,10 @@
         <source>Toggle rendered/raw view</source>
         <translation>切换渲染/源码视图</translation>
     </message>
+    <message>
+        <source>Cannot preview this image.</source>
+        <translation>无法预览此图片。</translation>
+    </message>
 </context>
 <context>
     <name>GitBridge</name>
@@ -501,6 +509,10 @@
     <message>
         <source>Open a repository first, then check its notifications here.</source>
         <translation>请先打开一个仓库，再在这里查看它的通知。</translation>
+    </message>
+    <message>
+        <source>All repositories</source>
+        <translation>全部仓库</translation>
     </message>
 </context>
 <context>

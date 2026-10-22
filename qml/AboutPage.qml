@@ -53,6 +53,19 @@ Kirigami.Page {
             onClicked: agCli.browse("https://atomgit.com")
         }
 
+        QQC2.Label {
+            Layout.alignment: Qt.AlignHCenter
+            text: qsTr("Licensed under the <a href=\"http://license.coscl.org.cn/MulanPSL2\">Mulan PSL v2</a>")
+            opacity: 0.7
+            linkColor: Kirigami.Theme.linkColor
+            onLinkActivated: agCli.browse(link)
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.NoButton
+            }
+        }
+
         QQC2.ToolButton {
             Layout.alignment: Qt.AlignHCenter
             icon.name: page.sysExpanded ? "collapse" : "expand"

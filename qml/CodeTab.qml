@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.15 as Kirigami
+import AtomGit 1.0
 
 // Code tab for RepoDetailPage: a lazily-expanded repository file tree on the
 // left plus a README / file preview pane on the right. Listings and file
@@ -27,11 +28,29 @@ Item {
     property string previewPath: ""
     property string previewName: ""
     property string previewText: ""
+    property string previewLocalPath: "" // cached image file for image previews
     property string pendingFilePath: ""
     property var dirCache: ({})
 
+    // Folder whose contents are being fetched, so the row can show progress
+    // and repeated clicks are ignored while the request is in flight.
+    property string loadingPath: ""
+
+    // Path of the text currently shown in the source pane; drives syntax
+    // highlighting (empty = plain text).
+    property string sourcePath: ""
+    // Dark palette for the highlighter, derived from the window background so
+    // it follows both the system theme and the app's light/dark switch.
+    readonly property bool darkTheme: {
+        var c = Kirigami.Theme.backgroundColor
+        return (c.r * 0.299 + c.g * 0.587 + c.b * 0.114) < 0.5
+    }
+
     readonly property bool richFile: /\.(md|markdown|html?|htm)$/i.test(previewName)
     readonly property bool htmlFile: /\.x?html?$/i.test(previewName)
+    readonly property bool imageFile: /\.(png|jpe?g|gif|webp|bmp)$/i.test(previewName)
+    // README candidates are never images, so images only appear in file mode.
+    readonly property bool imagePreview: viewMode === "file" && imageFile
     readonly property string effectiveRef:
         refName.length > 0 ? refName : defaultBranch
     // Base for resolving relative image URLs inside markdown/html previews.
@@ -65,6 +84,7 @@ Item {
         previewPath = ""
         previewName = ""
         previewText = ""
+        previewLocalPath = ""
         pendingFilePath = ""
         viewMode = "readme"
         rawMode = false
@@ -119,6 +139,8 @@ Item {
             while (i < treeModel.count && treeModel.get(i).depth > item.depth)
                 treeModel.remove(i)
             treeModel.setProperty(rowIndex, "expanded", false)
+            if (loadingPath === item.path)
+                loadingPath = ""
             return
         }
         var cached = dirCache[item.path]
@@ -126,6 +148,7 @@ Item {
             insertChildren(rowIndex, cached)
         } else {
             treeModel.setProperty(rowIndex, "expanded", true)
+            loadingPath = item.path
             agCli.listRepoContents(repoFullName, item.path, refName)
         }
     }
@@ -139,6 +162,7 @@ Item {
         previewPath = path
         previewName = name
         previewText = ""
+        previewLocalPath = ""
         pendingFilePath = path
         rawMode = false
         agCli.readRepoFile(repoFullName, path, refName)
@@ -169,6 +193,8 @@ Item {
     function handleContents(path, entries) {
         var sorted = sortEntries(entries)
         dirCache[path] = sorted
+        if (path === loadingPath)
+            loadingPath = ""
         if (path === ".") {
             loading = false
             loaded = true
@@ -177,8 +203,18 @@ Item {
             return
         }
         var parentIndex = indexOfPath(path)
-        if (parentIndex >= 0 && !treeModel.get(parentIndex).expanded)
-            insertChildren(parentIndex, sorted)
+        if (parentIndex < 0)
+            return
+        // Collapsed again while the request was in flight: keep it closed,
+        // the cache serves the next expand.
+        if (!treeModel.get(parentIndex).expanded)
+            return
+        // Children may already be present when a cached expand happened
+        // before this reply arrived: never insert twice.
+        if (parentIndex + 1 < treeModel.count
+                && treeModel.get(parentIndex + 1).depth > treeModel.get(parentIndex).depth)
+            return
+        insertChildren(parentIndex, sorted)
     }
 
     function handleFile(path, file) {
@@ -197,6 +233,7 @@ Item {
         if (path === pendingFilePath) {
             pendingFilePath = ""
             previewText = text
+            previewLocalPath = (file && file.localPath) ? file.localPath : ""
             viewMode = "file"
             syncPreview()
         }
@@ -210,6 +247,8 @@ Item {
     // is never destroyed or re-parsed on a round-trip.
     function syncPreview() {
         var t = root.viewMode === "readme" ? root.readmeText : root.previewText
+        // Language follows the visible document (README vs opened file).
+        root.sourcePath = root.viewMode === "readme" ? root.readmePath : root.previewPath
         if (plainArea.text !== t)
             plainArea.text = t
         if (root.richFile) {
@@ -326,6 +365,7 @@ Item {
         function onErrorOccurred(op, message) {
             if (op === "contents" || op === "file") {
                 root.loading = false
+                root.loadingPath = ""
                 root.pendingReadmePath = ""
                 root.pendingFilePath = ""
                 root.errorText = message
@@ -408,17 +448,37 @@ Item {
                                      + (model.depth || 0) * Kirigami.Units.largeSpacing
                         icon.name: model.type === "dir"
                                    ? (model.expanded ? "folder-open" : "folder")
-                                   : "text-x-generic"
+                                   : (/\.(png|jpe?g|gif|webp|bmp)$/i.test(model.name)
+                                      ? "image-x-generic" : "text-x-generic")
                         text: model.name
                         highlighted: root.viewMode === "readme"
                                      ? model.path === root.readmePath
                                      : model.path === root.previewPath
 
                         onClicked: {
-                            if (model.type === "dir")
+                            if (model.type === "dir") {
+                                // Ignore clicks while this folder is loading;
+                                // toggling now would only cancel the pending
+                                // expand and look like nothing happened.
+                                if (root.loadingPath === model.path)
+                                    return
                                 root.toggleFolder(index)
-                            else
+                            } else {
                                 root.openFile(model.path, model.name, model.size)
+                            }
+                        }
+
+                        QQC2.BusyIndicator {
+                            // The vertical scrollbar is an overlay on the right
+                            // edge, so keep the spinner clear of it.
+                            anchors.right: parent.right
+                            anchors.rightMargin: Kirigami.Units.gridUnit * 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Kirigami.Units.gridUnit
+                            height: width
+                            running: model.type === "dir"
+                                     && model.path === root.loadingPath
+                            visible: running
                         }
                     }
 
@@ -463,6 +523,7 @@ Item {
                             root.previewPath = root.readmePath
                             root.previewName = root.readmeName
                             root.previewText = root.readmeText
+                            root.previewLocalPath = ""
                             root.rawMode = false
                         }
                     }
@@ -512,15 +573,16 @@ Item {
                     text: qsTr("No README found.")
                 }
 
-                // Two stacked views: rendered (md/html) and raw source.
-                // Only visibility toggles, so rendered images persist.
+                // Three stacked views: rendered (md/html), raw source and
+                // image preview. Only visibility toggles, so rendered images
+                // persist.
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
                     QQC2.ScrollView {
                         anchors.fill: parent
-                        visible: !(root.richFile && !root.rawMode)
+                        visible: !root.imagePreview && !(root.richFile && !root.rawMode)
 
                         QQC2.TextArea {
                             id: plainArea
@@ -530,12 +592,20 @@ Item {
                             textFormat: TextEdit.PlainText
                             persistentSelection: false
                             onLinkActivated: function(link) { Qt.openUrlExternally(link) }
+
+                            // Colours the QTextDocument in place, so indentation,
+                            // wrapping and selection stay byte-exact.
+                            SyntaxHighlighter {
+                                document: plainArea.textDocument
+                                path: root.sourcePath
+                                dark: root.darkTheme
+                            }
                         }
                     }
 
                     QQC2.ScrollView {
                         anchors.fill: parent
-                        visible: root.richFile && !root.rawMode
+                        visible: !root.imagePreview && root.richFile && !root.rawMode
 
                         QQC2.TextArea {
                             id: renderArea
@@ -546,6 +616,40 @@ Item {
                             // textFormat / baseUrl are assigned in syncPreview().
                             onWidthChanged: if (root.richFile && !root.rawMode) root.capImages()
                             onLinkActivated: function(link) { Qt.openUrlExternally(link) }
+                        }
+                    }
+
+                    // Image preview: the bridge caches the decoded bytes to
+                    // disk (file.localPath); GIFs animate automatically.
+                    Item {
+                        anchors.fill: parent
+                        visible: root.imagePreview
+                        clip: true
+
+                        // Natural size, shrunk to fit the pane but never
+                        // upscaled (upscaling small logos looks blurry).
+                        Image {
+                            id: imageView
+                            anchors.centerIn: parent
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectFit
+                            width: Math.min(implicitWidth, parent.width)
+                            height: Math.min(implicitHeight, parent.height)
+                            source: root.imagePreview && root.previewLocalPath.length > 0
+                                    ? "file://" + root.previewLocalPath : ""
+                        }
+
+                        QQC2.BusyIndicator {
+                            anchors.centerIn: parent
+                            running: root.imagePreview && imageView.status === Image.Loading
+                            visible: running
+                        }
+
+                        QQC2.Label {
+                            anchors.centerIn: parent
+                            visible: root.imagePreview && imageView.status === Image.Error
+                            opacity: 0.6
+                            text: qsTr("Cannot preview this image.")
                         }
                     }
                 }

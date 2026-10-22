@@ -43,6 +43,10 @@
         <source>Operating system:</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Licensed under the &lt;a href=&quot;http://license.coscl.org.cn/MulanPSL2&quot;&gt;Mulan PSL v2&lt;/a&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AgCliBridge</name>
@@ -341,6 +345,10 @@
         <source>Toggle rendered/raw view</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Cannot preview this image.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>GitBridge</name>
@@ -499,6 +507,10 @@
     </message>
     <message>
         <source>Open a repository first, then check its notifications here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All repositories</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QQueue>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -53,6 +54,7 @@ public:
     Q_INVOKABLE void listCommits(const QString &repo);
     Q_INVOKABLE void listReleases(const QString &repo);
     Q_INVOKABLE void listNotifications(const QString &ownerRepo);
+    Q_INVOKABLE void listAllNotifications();
     Q_INVOKABLE void listRepoContents(const QString &repo, const QString &path, const QString &ref);
     Q_INVOKABLE void readRepoFile(const QString &repo, const QString &path, const QString &ref);
     // Cap displayed image widths inside a rich-text preview document.
@@ -125,12 +127,30 @@ private:
         QString stdinData;
         QString context; // e.g. the content path a listing/read belongs to
         QString repo;    // full repo name for content ops, so QML can match responses
+        bool aggregate = false; // notification fan-out job: result feeds the aggregation, no signal
+        int aggGen = 0;         // aggregation generation this job belongs to (0 = not aggregated)
+    };
+
+    // AtomGit has no site-wide notification endpoint, so "all repositories"
+    // notifications are aggregated client-side over the user's own, starred
+    // and watched repositories. A new request bumps the generation, making
+    // stale completions from the previous run no-ops.
+    struct NotifAggregation {
+        bool active = false;
+        int generation = 0;
+        QSet<QString> repoNames;
+        int listsDone = 0;    // repo-list jobs completed (of 3)
+        int fanoutPending = 0; // per-repo notification jobs still running
+        QVariantList accumulator;
     };
 
     void enqueue(Op op, const QStringList &args);
     void enqueue(Op op, const QStringList &args, const QString &context);
     void startNext();
     void onJobFinished(QProcess *proc, int exitCode);
+    void aggregateCollectList(const QJsonDocument &doc, int aggGen);
+    void aggregateStartFanout();
+    void aggregateCollectNotifications(const QJsonDocument &doc, const QString &repo, int aggGen);
     void dispatch(Op op, const QJsonDocument &doc, const QString &repo, const QString &context);
     QString opName(Op op) const;
     QString stderrSummary(const QByteArray &err, int exitCode) const;
@@ -148,6 +168,7 @@ private:
     int m_active = 0;
     QQueue<Job> m_pending;
     QList<QProcess *> m_running;
+    NotifAggregation m_notifAgg;
 };
 
 #endif // AGCLIBRIDGE_H
