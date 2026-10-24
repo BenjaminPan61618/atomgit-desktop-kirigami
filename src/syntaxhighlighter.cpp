@@ -604,7 +604,9 @@ SyntaxHighlighter::SyntaxHighlighter(QObject *parent)
 
 SyntaxHighlighter::~SyntaxHighlighter()
 {
-    delete m_highlighter;
+    // m_highlighter is a QPointer: it may already have been deleted together
+    // with the QTextDocument that owns it (page/TextArea teardown).
+    delete m_highlighter.data();
 }
 
 void SyntaxHighlighter::setDocument(QQuickTextDocument *document)
@@ -639,7 +641,7 @@ void SyntaxHighlighter::reattach()
 {
     // Recreate the highlighter whenever the target document changes; the
     // language and palette are applied in one pass afterwards.
-    delete m_highlighter;
+    delete m_highlighter.data();
     m_highlighter = nullptr;
     if (!m_textDocument)
         return;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 
 class QQuickTextDocument;
@@ -48,7 +49,10 @@ private:
 
     QQuickTextDocument *m_document = nullptr;
     QTextDocument *m_textDocument = nullptr;
-    CodeHighlighter *m_highlighter = nullptr;
+    // Guarded: the highlighter is parented to the document, so it is deleted
+    // as a child when the document (and its TextArea) is destroyed. A raw
+    // pointer would dangle and make the destructor double-delete it.
+    QPointer<CodeHighlighter> m_highlighter;
     QString m_path;
     bool m_dark = false;
 };
